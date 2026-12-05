@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Archivo:wght@400;500;600&display=swap');
+:root{
+  --navy:#0e2a47;--navy-2:#0a1f36;--navy-3:#071829;
+  --sky:#5fb0e6;--sky-soft:#9fd0f0;--roundel-red:#d1232a;
+  --cream:#f4f1e8;--steel:#b8c4d0;--line:rgba(159,208,240,.18);
+  --gold:#c9a84c;--silver:#b0bec5;--bronze:#cd7f32;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow:hidden;height:auto}
+body{
+  font-family:'Archivo',sans-serif;
+  background:var(--navy-3);
+  color:var(--cream);
+  overflow:hidden;height:auto;
+}
+.page-title{
+  text-align:center;
+  font-family:'Oswald',sans-serif;
+  font-size:clamp(1.6rem,5vw,2.6rem);
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  color:var(--cream);
+  padding:30px 20px 10px;
+}
+.page-title .accent{color:var(--sky)}
+.page-subtitle{
+  text-align:center;
+  font-family:'Barlow Condensed',sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.3em;
+  color:var(--steel);
+  font-size:.85rem;
+  margin-bottom:30px;
+}
+
+/* Trophy grid - 2x2 on desktop, 1 column on mobile */
+.trophy-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:24px;
+  max-width:1100px;
+  margin:0 auto;
+  padding:0 20px 40px;
+}
+
+.trophy-panel{
+  background:linear-gradient(160deg,var(--navy-2),var(--navy-3));
+  border:1px solid var(--line);
+  border-radius:12px;
+  overflow:hidden;
+  transition:.28s;
+}
+.trophy-panel:hover{border-color:rgba(95,176,230,.3);box-shadow:0 8px 30px rgba(0,0,0,.3)}
+
+/* Trophy image */
+.trophy-img-wrap{
+  text-align:center;
+  padding:24px 20px 16px;
+  background:linear-gradient(180deg,rgba(14,42,71,.6),transparent);
+}
+.trophy-img{
+  height:140px;
+  width:auto;
+  object-fit:contain;
+  filter:drop-shadow(0 4px 12px rgba(0,0,0,.5));
+  transition:.3s;
+}
+.trophy-panel:hover .trophy-img{transform:scale(1.05)}
+
+/* Trophy header */
+.trophy-header{
+  text-align:center;
+  font-family:'Oswald',sans-serif;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  font-size:1.15rem;
+  padding:12px 16px;
+  color:var(--sky);
+  cursor:pointer;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:var(--navy);
+  border-top:1px solid var(--line);
+  user-select:none;
+}
+.trophy-header:hover{background:rgba(95,176,230,.08);color:var(--cream)}
+.trophy-arrow{font-size:.8rem;transition:.3s;display:inline-block}
+.trophy-arrow.open{transform:rotate(180deg)}
+
+/* Winners list */
+.winners-list{
+  padding:0 0 8px;
+}
+.winners-list.hidden{
+  display:none;
+}
+.winner-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:7px 18px;
+  font-size:.92rem;
+  border-top:1px solid var(--line);
+  transition:.15s;
+  gap:10px;
+}
+.winner-row:hover{background:rgba(95,176,230,.06)}
+.winner-row:first-child{border-top:1px solid rgba(95,176,230,.25)}
+.winner-year{
+  font-family:'Oswald',sans-serif;
+  font-weight:500;
+  color:var(--sky);
+  font-size:.88rem;
+  letter-spacing:.05em;
+  min-width:42px;
+  flex:0 0 auto;
+}
+.winner-year.wide{
+  min-width:98px;
+  font-size:.78rem;
+  letter-spacing:.03em;
+}
+.winner-name{
+  text-align:right;
+  color:var(--cream);
+  font-weight:500;
+}
+.winner-name a{
+  color:var(--cream);
+  text-decoration:none;
+  transition:.2s;
+}
+.winner-name a:hover{color:var(--sky)}
+
+/* Latest winner highlight */
+.winner-row.latest{
+  background:rgba(95,176,230,.08);
+}
+.winner-row.latest .winner-year{color:var(--gold);font-weight:600}
+.winner-row.latest .winner-name{color:var(--gold);font-weight:700}
+
+/* Red accent bar under trophy header */
+.trophy-bar{
+  width:50px;height:3px;
+  background:var(--roundel-red);
+  margin:0 auto 14px;
+  border-radius:2px;
+}
+
+@media(max-width:700px){
+  .trophy-grid{grid-template-columns:1fr;gap:18px;padding:0 12px 30px}
+  .page-title{font-size:1.5rem;padding:20px 14px 8px}
+  .page-subtitle{font-size:.72rem;margin-bottom:20px}
+  .trophy-img{height:100px}
+  .trophy-header{font-size:1rem}
+  .winner-row{padding:6px 14px;font-size:.84rem}
+}
+
+@media(max-width:380px){
+  .trophy-img{height:80px}
+  .trophy-header{font-size:.9rem}
+  .winner-row{font-size:.78rem;padding:5px 10px}
+}
+    /* Lightbox */
+    #lightbox{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,.92);z-index:99999;align-items:center;justify-content:center;flex-direction:column;padding:20px;cursor:pointer}
+    #lightbox.active{display:flex}
+    #lb-img{max-width:92vw;max-height:82vh;border-radius:10px;border:3px solid var(--gold);box-shadow:0 12px 40px rgba(0,0,0,.8);object-fit:contain}
+    #lb-name{color:var(--gold);font-family:'Oswald',sans-serif;font-size:1.1rem;font-weight:600;margin-top:14px;text-align:center;text-transform:uppercase;letter-spacing:.06em}
+    #lb-close{position:fixed;top:12px;right:18px;color:var(--gold);font-size:34px;cursor:pointer;font-weight:bold;line-height:1;user-select:none;transition:.2s}
+    #lb-close:hover{color:white;transform:scale(1.2)}
+    .trophy-img{cursor:pointer;transition:.25s}
+    .trophy-img:hover{transform:scale(1.08);filter:drop-shadow(0 6px 16px rgba(0,0,0,.6))}
+</style>
+</head>
+<body>
+<div id="lightbox" onclick="closeLB()">
+  <span id="lb-close" onclick="closeLB();event.stopPropagation();">&times;</span>
+  <img id="lb-img" src="" alt="">
+  <div id="lb-name"></div>
+</div>
+
+<div class="page-title">🏆 Trophy <span class="accent">Winners</span></div>
+<div class="page-subtitle">The Spitfires Golf Society</div>
+
+<div class="trophy-grid">
+
+<!-- SPITFIRE CUP -->
+<div class="trophy-panel">
+  <div class="trophy-img-wrap">
+    <img class="trophy-img" src="https://static.wixstatic.com/media/1b693f_75a884c94adc496fa428c655ceb29543~mv2.jpg" alt="Spitfire Cup" onclick="openLB(this.src,'Spitfire Cup')">
+  </div>
+  <div class="trophy-header" onclick="toggleTrophy('cup')">Spitfire Cup Winners <span class="trophy-arrow" id="arr-cup">▼</span></div>
+  <div class="trophy-bar"></div>
+  <div class="winners-list hidden" id="list-cup">
+    <div class="winner-row latest"><span class="winner-year">2026</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/spitfire-cup?year=2026">Michael Hampson</a></span></div>
+    <div class="winner-row"><span class="winner-year">2025</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/spitfire-cup?year=2025">Gordon Herriot</a></span></div>
+    <div class="winner-row"><span class="winner-year">2024</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/spitfire-cup?year=2024">Paul Gibbons</a></span></div>
+    <div class="winner-row"><span class="winner-year">2023</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/spitfire-cup?year=2023">Paul Burford</a></span></div>
+    <div class="winner-row"><span class="winner-year">2022</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/spitfire-cup?year=2022">Andy Hough</a></span></div>
+    <div class="winner-row"><span class="winner-year">2021</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/spitfire-cup?year=2021">Greg Jackson</a></span></div>
+    <div class="winner-row"><span class="winner-year">2020</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires-archive/2020#spitfire-cup-2020">Toby Frampton</a></span></div>
+    <div class="winner-row"><span class="winner-year">2019</span><span class="winner-name">Paul Gibbons</span></div>
+    <div class="winner-row"><span class="winner-year">2018</span><span class="winner-name">Doug Carr</span></div>
+    <div class="winner-row"><span class="winner-year">2017</span><span class="winner-name">Roger Farrington</span></div>
+    <div class="winner-row"><span class="winner-year">2016</span><span class="winner-name">Paul Burford</span></div>
+    <div class="winner-row"><span class="winner-year">2015</span><span class="winner-name">Roger Farrington</span></div>
+    <div class="winner-row"><span class="winner-year">2014</span><span class="winner-name">Paul Gibbons</span></div>
+    <div class="winner-row"><span class="winner-year">2013</span><span class="winner-name">Glyn Limpenny</span></div>
+    <div class="winner-row"><span class="winner-year">2012</span><span class="winner-name">Glyn Limpenny</span></div>
+    <div class="winner-row"><span class="winner-year">2011</span><span class="winner-name">Ian Massey</span></div>
+    <div class="winner-row"><span class="winner-year">2010</span><span class="winner-name">Craig Sutherland</span></div>
+    <div class="winner-row"><span class="winner-year">2009</span><span class="winner-name">Craig Sutherland</span></div>
+    <div class="winner-row"><span class="winner-year">2008</span><span class="winner-name">Andy Hough</span></div>
+    <div class="winner-row"><span class="winner-year">2007</span><span class="winner-name">Geoff Hasselby</span></div>
+    <div class="winner-row"><span class="winner-year">2006</span><span class="winner-name">Doug Carr</span></div>
+    <div class="winner-row"><span class="winner-year">2005</span><span class="winner-name">Mike Penrose</span></div>
+    <div class="winner-row"><span class="winner-year">2004</span><span class="winner-name">Gordon Herriot</span></div>
+    <div class="winner-row"><span class="winner-year">2003</span><span class="winner-name">Derek Hillier</span></div>
+    <div class="winner-row"><span class="winner-year">2002</span><span class="winner-name">Gordon Herriot</span></div>
+  </div>
+</div>
+
+<!-- ORDER OF MERIT -->
+<div class="trophy-panel">
+  <div class="trophy-img-wrap">
+    <img class="trophy-img" src="https://static.wixstatic.com/media/1b693f_9e703136ef90436d91e9b764b4323012~mv2.jpg" alt="Order of Merit Trophy" onclick="openLB(this.src,'Order of Merit Trophy')">
+  </div>
+  <div class="trophy-header" onclick="toggleTrophy('merit')">Order of Merit Winners <span class="trophy-arrow" id="arr-merit">▼</span></div>
+  <div class="trophy-bar"></div>
+  <div class="winners-list hidden" id="list-merit">
+    <div class="winner-row latest"><span class="winner-year">2026</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/spitfires-league?year=2026">Gordon Herriot</a></span></div>
+    <div class="winner-row"><span class="winner-year">2025</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/spitfires-league?year=2025">Roger Farrington</a></span></div>
+    <div class="winner-row"><span class="winner-year">2024</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/spitfires-league?year=2024">Gordon Herriot</a></span></div>
+    <div class="winner-row"><span class="winner-year">2023</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/spitfires-league?year=2023">Mick Hampson</a></span></div>
+    <div class="winner-row"><span class="winner-year">2022</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/spitfires-league?year=2022">Mick Hampson</a></span></div>
+    <div class="winner-row"><span class="winner-year">2021</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/spitfires-league?year=2021">Toby Frampton</a></span></div>
+    <div class="winner-row"><span class="winner-year">2020</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires-archive/2020">Roger Farrington</a></span></div>
+    <div class="winner-row"><span class="winner-year">2019</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires-archive/2019">Roger Farrington</a></span></div>
+    <div class="winner-row"><span class="winner-year">2018</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires-archive/2018">Roger Farrington</a></span></div>
+    <div class="winner-row"><span class="winner-year">2017</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires-archive/2017">Roger Farrington</a></span></div>
+    <div class="winner-row"><span class="winner-year">2016</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires-archive/2016">Martyn Heath</a></span></div>
+    <div class="winner-row"><span class="winner-year">2015</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires-archive/2015">Roger Farrington</a></span></div>
+    <div class="winner-row"><span class="winner-year">2014</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires-archive/2014">Glyn Limpenny</a></span></div>
+    <div class="winner-row"><span class="winner-year">2013</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires-archive/2013">Glyn Limpenny</a></span></div>
+    <div class="winner-row"><span class="winner-year">2012</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires-archive/2012">Glyn Limpenny</a></span></div>
+    <div class="winner-row"><span class="winner-year">2011</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires-archive/2011">Derek Hillier</a></span></div>
+    <div class="winner-row"><span class="winner-year">2010</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires-archive/2010">Derek Hillier</a></span></div>
+    <div class="winner-row"><span class="winner-year">2009</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires-archive/2009">Andy Hough</a></span></div>
+  </div>
+</div>
+
+<!-- TOUR WINNERS -->
+<div class="trophy-panel">
+  <div class="trophy-img-wrap">
+    <img class="trophy-img" src="https://static.wixstatic.com/media/1b693f_50b15cae61b54f20b6a8b5aceabec132~mv2.jpg" alt="Tour Trophy" onclick="openLB(this.src,'Tour Trophy')">
+  </div>
+  <div class="trophy-header" onclick="toggleTrophy('tour')">Tour Winners <span class="trophy-arrow" id="arr-tour">▼</span></div>
+  <div class="trophy-bar"></div>
+  <div class="winners-list hidden" id="list-tour">
+    <div class="winner-row latest"><span class="winner-year">2026</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/tours?year=2026">Gordon Herriot</a></span></div>
+    <div class="winner-row"><span class="winner-year">2025</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/tours?year=2025">Doug Carr</a></span></div>
+    <div class="winner-row"><span class="winner-year">2024</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/tours?year=2024">Paul Gibbons</a></span></div>
+    <div class="winner-row"><span class="winner-year">2023</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/tours?year=2023">Paul Gibbons</a></span></div>
+    <div class="winner-row"><span class="winner-year">2022</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/tours?year=2022">Doug Carr</a></span></div>
+    <div class="winner-row"><span class="winner-year">2021</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/tours?year=2021">Roger Farrington</a></span></div>
+    <div class="winner-row"><span class="winner-year">2019</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires-archive/2019-suffolk">Doug Carr</a></span></div>
+    <div class="winner-row"><span class="winner-year">2018</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires-archive/2018">Steve Burford</a></span></div>
+    <div class="winner-row"><span class="winner-year">2010</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires-archive/2010">Trevor Harper</a></span></div>
+    <div class="winner-row"><span class="winner-year">2005</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires-archive/2005">Trevor Harper</a></span></div>
+    <div class="winner-row"><span class="winner-year">2004</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires-archive/2004">Gordon Herriot</a></span></div>
+  </div>
+</div>
+
+<!-- AWAYDAY WINNERS -->
+<div class="trophy-panel">
+  <div class="trophy-img-wrap">
+    <img class="trophy-img" src="https://static.wixstatic.com/media/1b693f_a994ece35fb840998763df656ab94564~mv2.jpg" alt="Awayday Trophy" onclick="openLB(this.src,'Awayday Trophy')">
+  </div>
+  <div class="trophy-header" onclick="toggleTrophy('away')">Awayday Winners <span class="trophy-arrow" id="arr-away">▼</span></div>
+  <div class="trophy-bar"></div>
+  <div class="winners-list hidden" id="list-away">
+    <div class="winner-row latest"><span class="winner-year">2026</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/awaydays?year=2026">Ian Johnson</a></span></div>
+    <div class="winner-row"><span class="winner-year">2025</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/awaydays?year=2025">Andy Hough</a></span></div>
+    <div class="winner-row"><span class="winner-year">2024</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/awaydays?year=2024">Ian Johnson</a></span></div>
+    <div class="winner-row"><span class="winner-year">2023</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/awaydays?year=2023">Alan Jepson</a></span></div>
+    <div class="winner-row"><span class="winner-year">2022</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/awaydays?year=2022">Ian Johnson</a></span></div>
+  </div>
+</div>
+
+<!-- KNOCKOUT WINNERS -->
+<div class="trophy-panel">
+  <div class="trophy-img-wrap">
+    <img class="trophy-img" src="https://static.wixstatic.com/media/1b693f_9b34aa3921a648d4885c75ba3dd350ca~mv2.jpg" alt="Knockout Trophy" onclick="openLB(this.src,'Knockout Champions')">
+  </div>
+  <div class="trophy-header" onclick="toggleTrophy('ko')">Knockout Champions <span class="trophy-arrow" id="arr-ko">▼</span></div>
+  <div class="trophy-bar"></div>
+  <div class="winners-list hidden" id="list-ko">
+    <div class="winner-row latest"><span class="winner-year wide">2023 Singles</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/spitfires-knockouts?comp=s2023-singles">Andy Hough</a></span></div>
+    <div class="winner-row"><span class="winner-year wide">2022 Pairs</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/spitfires-knockouts?comp=s2022-pairs">Greg Jackson & Paul Gibbons</a></span></div>
+    <div class="winner-row"><span class="winner-year wide">2022 Singles</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/spitfires-knockouts?comp=s2022-singles">Ian Johnson</a></span></div>
+    <div class="winner-row"><span class="winner-year wide">2021 Pairs</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/spitfires-knockouts?comp=w2021-pairs">Alan Read & Cyril Noone</a></span></div>
+    <div class="winner-row"><span class="winner-year wide">2021 Singles</span><span class="winner-name"><a href="https://martynheath.wixsite.com/spitfires/spitfires-knockouts?comp=w2021-singles">Martyn Heath</a></span></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// Link navigation for Wix iframe
+document.addEventListener('click', function(e) {
+  const a = e.target.closest('a[href]');
+  if (!a) return;
+  const url = a.getAttribute('href');
+  if (!url || url === '#') return;
+  e.preventDefault();
+  if (a.getAttribute('target') === '_blank') {
+    window.open(url, '_blank');
+    return;
+  }
+  try { window.parent.postMessage({ type: 'navigate', url: url }, '*'); } catch(err) {}
+});
+function toggleTrophy(id){
+  var list=document.getElementById('list-'+id);
+  var arr=document.getElementById('arr-'+id);
+  if(!list||!arr)return;
+  list.classList.toggle('hidden');
+  arr.classList.toggle('open');
+}
+function openLB(src,name){
+  document.getElementById('lb-img').src=src;
+  document.getElementById('lb-name').textContent=name||'';
+  document.getElementById('lightbox').classList.add('active');
+}
+function closeLB(){
+  document.getElementById('lightbox').classList.remove('active');
+  document.getElementById('lb-img').src='';
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLB();});
+</script>
+</body>
+</html>
