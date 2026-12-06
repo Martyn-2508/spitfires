@@ -70,15 +70,15 @@
     .photo-thumb:hover{transform:scale(1.04);border-color:var(--sky);box-shadow:0 4px 12px rgba(0,0,0,.4)}
     .photo-count{text-align:center;padding:6px;color:var(--steel);font-family:'Barlow Condensed',sans-serif;font-size:.8rem;letter-spacing:.1em;background:var(--navy-2);border-top:1px solid var(--line)}
     /* Lightbox */
-    #lightbox{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,.92);z-index:99999;align-items:center;justify-content:center;flex-direction:column;padding:50px 20px 20px}
+    #lightbox{display:none;position:absolute;top:0;left:0;width:100%;height:100vh;background:rgba(0,0,0,.92);box-shadow:0 0 0 6000px rgba(0,0,0,.92);z-index:99999;align-items:center;justify-content:center;flex-direction:column;padding:50px 20px 20px}
     #lightbox.active{display:flex}
     #lb-img{max-width:95%;max-height:75vh;border-radius:10px;border:3px solid var(--gold);box-shadow:0 12px 40px rgba(0,0,0,.8);object-fit:contain;background:#000;display:block}
     #lb-name{color:var(--gold);font-family:'Oswald',sans-serif;font-size:1rem;font-weight:600;margin-top:12px;text-align:center;text-transform:uppercase;letter-spacing:.05em;width:100%;line-height:1.6}
     #lb-name .lb-title{display:block;font-size:.75rem;color:var(--steel);letter-spacing:.2em;font-weight:500}
     #lb-name .lb-player{display:block;font-size:1.15rem;color:var(--gold)}
-    #lb-close{position:fixed;top:12px;right:16px;color:var(--gold);font-size:32px;cursor:pointer;font-weight:bold;transition:.2s;z-index:100000;line-height:1;user-select:none}
+    #lb-close{position:absolute;top:12px;right:16px;color:var(--gold);font-size:32px;cursor:pointer;font-weight:bold;transition:.2s;z-index:100000;line-height:1;user-select:none}
     #lb-close:hover{color:var(--cream);transform:scale(1.2)}
-    #lb-prev,#lb-next{position:fixed;top:50%;transform:translateY(-50%);color:var(--gold);font-size:2.8rem;cursor:pointer;font-weight:bold;z-index:100000;padding:8px 12px;background:rgba(0,0,0,.4);border-radius:4px;user-select:none;transition:.2s}
+    #lb-prev,#lb-next{position:absolute;top:50%;transform:translateY(-50%);color:var(--gold);font-size:2.8rem;cursor:pointer;font-weight:bold;z-index:100000;padding:8px 12px;background:rgba(0,0,0,.4);border-radius:4px;user-select:none;transition:.2s}
     #lb-prev{left:8px}
     #lb-next{right:8px}
     #lb-prev:hover,#lb-next:hover{color:var(--cream);background:rgba(0,0,0,.7)}
@@ -316,8 +316,17 @@ function showLB(src,name,hasnav,idx,total){
   document.getElementById('lb-prev').style.display=hasnav?'block':'none';
   document.getElementById('lb-next').style.display=hasnav?'block':'none';
   document.getElementById('lb-counter').textContent=hasnav?(idx+1)+' / '+total:'';
+  if(!lb.classList.contains('active')){
+    var H=Math.min(window.innerHeight||720,720);
+    var docH=Math.max(document.documentElement.scrollHeight,H);
+    var top=Math.max(0,Math.min(lastClickY-H/2,docH-H));
+    lb.style.top=top+'px';lb.style.height=H+'px';
+    document.getElementById('lb-img').style.maxHeight=(H-150)+'px';
+  }
   lb.classList.add('active');
 }
+var lastClickY=0;
+document.addEventListener('click',function(e){lastClickY=e.pageY;},true);
 var lbYear='';
 
 function openLB(src,name){lbPhotos=[];lbIdx=0;lbYear='';showLB(src,name,false,0,0);}
