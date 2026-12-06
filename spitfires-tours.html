@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spitfires Tour Results</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Archivo:wght@400;500;600&display=swap');
+    :root{--navy:#0e2a47;--navy-2:#0a1f36;--navy-3:#071829;--sky:#5fb0e6;--cream:#f4f1e8;--steel:#b8c4d0;--line:rgba(159,208,240,.18);--red:#d1232a;--gold:#c9a84c;--silver:#b0bec5;--bronze:#cd7f32}
+    *{margin:0;padding:0;box-sizing:border-box}
+    html,body{width:100%;min-height:100%;overflow-x:hidden;background:var(--navy-3)}
+    body{font-family:'Archivo',sans-serif;color:var(--cream);font-size:12px;padding-bottom:20px}
+    .title-bar{display:flex;align-items:center;justify-content:center;gap:12px;padding:20px 16px 6px}
+    .title-icon{height:40px;width:auto;border-radius:4px;flex:0 0 auto}
+    .title{text-align:center;font-family:'Oswald',sans-serif;font-size:clamp(1.4rem,4vw,2.2rem);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--cream)}
+    .title .accent{color:var(--sky)}
+    .subtitle{text-align:center;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.3em;color:var(--steel);font-size:.8rem;margin-bottom:16px}
+    .year-tabs{display:flex;justify-content:center;gap:4px;padding:0 12px 16px;flex-wrap:wrap}
+    .year-btn{font-family:'Oswald',sans-serif;font-size:.95rem;font-weight:600;padding:8px 16px;border:1px solid var(--line);background:var(--navy-2);color:var(--steel);cursor:pointer;text-transform:uppercase;letter-spacing:.05em;transition:.2s;border-radius:4px}
+    .year-btn:hover{color:var(--cream);border-color:var(--sky);background:rgba(95,176,230,.1)}
+    .year-btn.active{color:var(--navy-3);background:var(--sky);border-color:var(--sky)}
+    .content{max-width:1000px;margin:0 auto;padding:0 12px 30px}
+    .loading{text-align:center;color:var(--gold);background:var(--navy-2);padding:20px;border:1px solid var(--line);border-radius:8px;font-weight:bold;font-size:14px}
+    .group-photo{width:100%;border-radius:10px;border:2px solid var(--line);margin-bottom:16px;display:block;cursor:pointer;transition:.2s}
+    .group-photo:hover{transform:scale(1.01);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+    .winners{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+    .win-card{flex:1;min-width:140px;background:linear-gradient(160deg,var(--navy-2),var(--navy-3));border:1px solid var(--line);border-radius:8px;padding:12px 10px;text-align:center;transition:.2s;overflow:hidden}
+    .win-card:hover{border-color:rgba(95,176,230,.4);transform:translateY(-2px)}
+    .win-label{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.12em;font-weight:600;font-size:.7rem;margin-bottom:6px}
+    .win-card.tour-w .win-label{color:var(--gold)}
+    .win-card.guest-w .win-label{color:var(--sky)}
+    .win-card.pretour-w .win-label{color:var(--bronze)}
+    .win-card.ntp-w .win-label{color:#8bc34a}
+    .win-card.blob-w .win-label{color:var(--red)}
+    .win-photo{width:90px;height:90px;border-radius:50%;object-fit:cover;object-position:top center;border:3px solid var(--line);margin:0 auto 8px;display:block;box-shadow:0 2px 10px rgba(0,0,0,.4);cursor:pointer;transition:.25s}
+    .win-photo:hover{transform:scale(1.1);box-shadow:0 6px 18px rgba(0,0,0,.6)}
+    .win-card.tour-w .win-photo{border-color:var(--gold)}
+    .win-card.guest-w .win-photo{border-color:var(--sky)}
+    .win-card.pretour-w .win-photo{border-color:var(--bronze)}
+    .win-card.ntp-w .win-photo{border-color:#8bc34a}
+    .win-card.blob-w .win-photo{border-color:var(--red)}
+    .win-medal{font-size:1.4rem;margin-bottom:2px}
+    .win-name{font-family:'Oswald',sans-serif;font-weight:600;font-size:1rem;margin-bottom:2px}
+    .win-score{font-size:.78rem;color:var(--steel)}
+    .sec{margin-bottom:14px}
+    .sec-title{font-family:'Oswald',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.05em;font-size:.95rem;color:var(--sky);padding:8px 12px;background:var(--navy-2);border:1px solid var(--line);border-radius:6px 6px 0 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+    .sec-title:hover{background:rgba(95,176,230,.08)}
+    .sec-title .arrow{transition:.3s;font-size:.8rem}
+    .sec-title .arrow.open{transform:rotate(180deg)}
+    .sec-body{border:1px solid var(--line);border-top:none;border-radius:0 0 6px 6px;overflow:hidden}
+    .sec-body.hidden{display:none}
+    .course-name{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;color:var(--gold);padding:6px 12px;background:rgba(201,168,76,.08);border-bottom:1px solid var(--line)}
+    table{border-collapse:collapse;width:100%;font-size:11px}
+    th{background:var(--navy);color:var(--sky);padding:5px 6px;text-align:center;font-size:10px;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em}
+    th:first-child{text-align:left;min-width:100px}
+    td{padding:4px 6px;text-align:center;border-bottom:1px solid var(--line);color:var(--cream)}
+    td:first-child{text-align:left}
+    tr:nth-child(even) td{background:rgba(17,34,64,.4)}
+    tr.gold td{background:rgba(201,168,76,.2)!important;color:var(--gold)!important;font-weight:bold}
+    tr.silver td{background:rgba(176,184,200,.12)!important;color:var(--silver)!important;font-weight:bold}
+    tr.bronze td{background:rgba(205,127,50,.15)!important;color:var(--bronze)!important;font-weight:bold}
+    tr.guest td{font-style:italic}
+    .guest-tag{font-size:9px;color:var(--sky);font-style:normal;margin-left:3px}
+    .dnp{color:rgba(168,216,234,.3)}
+    tr.blob-total td{background:var(--navy-2)!important;color:var(--sky)!important;font-weight:bold;border-top:2px solid rgba(95,176,230,.3)}
+    tr.blob-avg td{background:var(--navy-2)!important;color:var(--steel)!important;font-style:italic}
+    /* Photo gallery */
+    .photo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;background:var(--navy-2)}
+    .photo-thumb{width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;cursor:pointer;transition:.25s;border:2px solid transparent}
+    .photo-thumb:hover{transform:scale(1.04);border-color:var(--sky);box-shadow:0 4px 12px rgba(0,0,0,.4)}
+    .photo-count{text-align:center;padding:6px;color:var(--steel);font-family:'Barlow Condensed',sans-serif;font-size:.8rem;letter-spacing:.1em;background:var(--navy-2);border-top:1px solid var(--line)}
+    /* Lightbox */
+    #lightbox{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,.92);z-index:99999;align-items:center;justify-content:center;flex-direction:column;padding:50px 20px 20px}
+    #lightbox.active{display:flex}
+    #lb-img{max-width:95%;max-height:75vh;border-radius:10px;border:3px solid var(--gold);box-shadow:0 12px 40px rgba(0,0,0,.8);object-fit:contain;background:#000;display:block}
+    #lb-name{color:var(--gold);font-family:'Oswald',sans-serif;font-size:1rem;font-weight:600;margin-top:12px;text-align:center;text-transform:uppercase;letter-spacing:.05em;width:100%;line-height:1.6}
+    #lb-name .lb-title{display:block;font-size:.75rem;color:var(--steel);letter-spacing:.2em;font-weight:500}
+    #lb-name .lb-player{display:block;font-size:1.15rem;color:var(--gold)}
+    #lb-close{position:fixed;top:12px;right:16px;color:var(--gold);font-size:32px;cursor:pointer;font-weight:bold;transition:.2s;z-index:100000;line-height:1;user-select:none}
+    #lb-close:hover{color:var(--cream);transform:scale(1.2)}
+    #lb-prev,#lb-next{position:fixed;top:50%;transform:translateY(-50%);color:var(--gold);font-size:2.8rem;cursor:pointer;font-weight:bold;z-index:100000;padding:8px 12px;background:rgba(0,0,0,.4);border-radius:4px;user-select:none;transition:.2s}
+    #lb-prev{left:8px}
+    #lb-next{right:8px}
+    #lb-prev:hover,#lb-next:hover{color:var(--cream);background:rgba(0,0,0,.7)}
+    #lb-counter{color:var(--steel);font-family:'Barlow Condensed',sans-serif;font-size:.85rem;letter-spacing:.15em;margin-top:6px}
+    @media(max-width:600px){
+      .title-bar{padding:14px 10px 4px;gap:8px}
+      .title-icon{height:30px}
+      .title{font-size:1.2rem}
+      .subtitle{font-size:.65rem;margin-bottom:10px}
+      .year-btn{font-size:.78rem;padding:6px 10px}
+      .winners{gap:6px;flex-wrap:wrap}
+      .win-card{min-width:calc(50% - 6px);max-width:calc(50% - 6px);padding:8px 6px}
+      .win-photo{width:65px;height:65px}
+      .win-name{font-size:.88rem}
+      .win-label{font-size:.62rem}
+      .sec-title{font-size:.82rem;padding:6px 10px}
+      th,td{padding:3px 4px;font-size:10px}
+      th:first-child{min-width:80px}
+      .group-photo{border-radius:6px}
+      .photo-grid{grid-template-columns:repeat(2,1fr);gap:4px;padding:6px}
+      #lb-prev{left:4px;font-size:2rem;padding:6px 8px}
+      #lb-next{right:4px;font-size:2rem;padding:6px 8px}
+    }
+  </style>
+</head>
+<body>
+
+<div id="lightbox" onclick="closeLB()">
+  <span id="lb-close" onclick="closeLB();event.stopPropagation();">&times;</span>
+  <span id="lb-prev" onclick="lbNav(-1);event.stopPropagation();">&#8249;</span>
+  <span id="lb-next" onclick="lbNav(1);event.stopPropagation();">&#8250;</span>
+  <img id="lb-img" src="" alt="">
+  <div id="lb-name"></div>
+  <div id="lb-counter"></div>
+</div>
+
+<div class="title-bar">
+  <img class="title-icon" src="https://static.wixstatic.com/media/1b693f_9b34aa3921a648d4885c75ba3dd350ca~mv2.jpg" alt="Spitfire">
+  <div class="title">Spitfires <span class="accent">Tour Results</span></div>
+  <img class="title-icon" src="https://static.wixstatic.com/media/1b693f_9b34aa3921a648d4885c75ba3dd350ca~mv2.jpg" alt="Spitfire">
+</div>
+<div class="subtitle">All Years</div>
+<div class="year-tabs" id="tabs"></div>
+<div class="content" id="content"><div class="loading">⛳ Loading tour data...</div></div>
+
+<script>
+var CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vRJyeftjHYIIz18vy-uraUFbjQvwGaS8KQkZYub4-WQIHstuDvmZbouvcEkRyjwdwrAucONb1jjB_i7/pub?gid=1512995933&single=true&output=csv';
+var BLOB_CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vTCnCDnNM_QErdcIEJtuPnQ90aDVJKk70OiPjyyLuJvD2yiPFy8NuFQaGecoQgcP0R0Big1UvAFrHK4/pub?gid=1212798815&single=true&output=csv';
+
+var PHOTOS={
+  '2026':{group:'https://static.wixstatic.com/media/1b693f_d82cdfa4727b4ade84008ecc738bacbb~mv2.jpg',tour:'https://static.wixstatic.com/media/1b693f_cd4e1f99a3f14b91b0f738a9b8830dc6~mv2.jpeg',guest:'https://static.wixstatic.com/media/1b693f_90cd012867b34cee93bc0e69e07ffee7~mv2.jpeg',pretour:'https://static.wixstatic.com/media/1b693f_effab9e317864d088e6c4f53ea526af3~mv2.jpg',ntp:'https://static.wixstatic.com/media/1b693f_239bbfc6181a4442b3f86413c05d9d0f~mv2.jpeg',blob:'https://static.wixstatic.com/media/1b693f_49e8217178a740af8890735168d71eca~mv2.jpeg'},
+  '2025':{group:'https://static.wixstatic.com/media/1b693f_9f4b05dfe9064202a3cf4c7095b2d84d~mv2.jpg',tour:'https://static.wixstatic.com/media/1b693f_fc7e216d9b0f4c8fa1b67ed9ce0136aa~mv2.png',pretour:'https://static.wixstatic.com/media/1b693f_5bece92145564a87903f13049df2ac4a~mv2.png',guest:'https://static.wixstatic.com/media/1b693f_33e9c51d0b6c41229f8db29ddef0e21d~mv2.jpg'},
+  '2024':{tour:'https://static.wixstatic.com/media/1b693f_3e6309b14440433dab0bfd2735e955d5~mv2.jpg',pretour:'https://static.wixstatic.com/media/1b693f_62788ee2d0d9481594e2c5d5bdb25ce0~mv2.jpg',guest:'https://static.wixstatic.com/media/1b693f_75b42839a2e1422981266714c58b41bf~mv2.jpg'},
+  '2023':{tour:'https://static.wixstatic.com/media/1b693f_539eafdd98fb440ab51889c5c72b6af3~mv2.jpg',pretour:'https://static.wixstatic.com/media/1b693f_15460075297b42319d6ecc71051d5b7c~mv2.jpg',guest:'https://static.wixstatic.com/media/1b693f_c6359206daf54dc7a98351da2c6e0fd5~mv2.jpg'},
+  '2022':{tour:'https://static.wixstatic.com/media/1b693f_fd5f1fced6884b328eff9f5904088b54~mv2.jpg',pretour:'https://static.wixstatic.com/media/1b693f_3aaecec6eeb64556ae783f48d79baa51~mv2.jpg',guest:'https://static.wixstatic.com/media/1b693f_693c08154fcb4e47ae5a05138aa45660~mv2.jpg'},
+  '2021':{tour:'https://static.wixstatic.com/media/1b693f_a582400cd25b466e9af092b9f5fbe4ce~mv2.jpg',pretour:'https://static.wixstatic.com/media/1b693f_b1941cd4ceba44338129c1b5c40d9b8d~mv2.jpg',guest:'https://static.wixstatic.com/media/1b693f_f927761dac014cb183ac23696b6550d1~mv2.jpg'}
+};
+
+var EXTRAS={
+  '2026':{ntp:'Doug Carr',blob:'Ian Johnson',guestName:'David Wickham'},
+  '2025':{}
+};
+
+var REPORTS={
+  '2026':'https://1b693f64-4617-47ed-bde7-1c2c9cdcf09e.usrfiles.com/ugd/1b693f_71ba91e1204f46f39a06791ddf744cde.pdf',
+  '2025':'https://1b693f64-4617-47ed-bde7-1c2c9cdcf09e.usrfiles.com/ugd/1b693f_fcfdc4994bd5471990c9698161b4499e.pdf',
+  '2024':'https://1b693f64-4617-47ed-bde7-1c2c9cdcf09e.usrfiles.com/ugd/1b693f_300b303b65b24f5c8b7a463f261d0664.pdf',
+  '2023':'https://1b693f64-4617-47ed-bde7-1c2c9cdcf09e.usrfiles.com/ugd/1b693f_0259ed0271e74b849a73d3518d91bbe5.pdf',
+  '2022':'https://1b693f64-4617-47ed-bde7-1c2c9cdcf09e.usrfiles.com/ugd/1b693f_01a51d17b6a049f193ab836ef02604e3.pdf',
+  '2021':'https://1b693f64-4617-47ed-bde7-1c2c9cdcf09e.usrfiles.com/ugd/1b693f_bba6ba19361c426a8bde5aa60642b167.pdf'
+};
+
+var GALLERIES={
+  '2026':[
+    {url:'https://static.wixstatic.com/media/1b693f_8555b3ae1375484c991166f7619ed9ae~mv2.jpeg',name:'DB, RF, GJ'},
+    {url:'https://static.wixstatic.com/media/1b693f_ccfa4309f7a943e6a992ab29ad978e20~mv2.jpeg',name:'MP, PB, TF at Queen Phillipa'},
+    {url:'https://static.wixstatic.com/media/1b693f_5d5c491a47bb46cc9827edb4891dfd87~mv2.jpeg',name:'DC, ST, GH at Queen Phillipa'},
+    {url:'https://static.wixstatic.com/media/1b693f_ec6fddbd566a40e5948992bb359fe2e9~mv2.jpeg',name:'GJ & DW'},
+    {url:'https://static.wixstatic.com/media/1b693f_40931b55f0514cd8bc4b7d803929b99b~mv2.jpeg',name:'DW, GJ, ST, RF on tee 1 at R&C GC'},
+    {url:'https://static.wixstatic.com/media/1b693f_fc80c6642b1549bfaa1c5ba840f3c5df~mv2.jpeg',name:'TJ, PG, AH on tee playing left handed? GJ'},
+    {url:'https://static.wixstatic.com/media/1b693f_867f455756f94aeea27050acc3fa9534~mv2.jpeg',name:'First Auction'},
+    {url:'https://static.wixstatic.com/media/1b693f_9078de048cbe42eb9be510a7fa91a8e7~mv2.jpeg',name:'TF, DB, GH in garden of Queen Phillipa'},
+    {url:'https://static.wixstatic.com/media/1b693f_674cb4e74f8046f9846286f13cd756b5~mv2.jpeg',name:'GJ, GH in deep thought over poker'},
+    {url:'https://static.wixstatic.com/media/1b693f_46e22ec4d07f450b9ce055a3bbd34e5d~mv2.jpeg',name:'I think someone may have won some money'},
+    {url:'https://static.wixstatic.com/media/1b693f_2aa95c57595e45a1ba53711eb656a20b~mv2.jpeg',name:"A gift from MH's winnings - nearly gone"}
+  ],
+  '2025':[
+    {url:'https://static.wixstatic.com/media/1b693f_d8a503c1cc8243328dc12422bb85cb1f~mv2.jpg',name:'Steve, Alan, Gordy & Greg'},
+    {url:'https://static.wixstatic.com/media/1b693f_23621171c4eb4f8bbda5ab3845a6e461~mv2.jpg',name:'Gordy & Mex checking the time'},
+    {url:'https://static.wixstatic.com/media/1b693f_675e1de2ac93472a89827ee7520ff762~mv2.jpg',name:'Doug, Andy Nicol, Greg & Mike all posing'},
+    {url:'https://static.wixstatic.com/media/1b693f_d535b8bf59ce4d66ac5e204f3a0eaea7~mv2.jpg',name:'Greg taking a Group Selfie'},
+    {url:'https://static.wixstatic.com/media/1b693f_2b5d113a43ee4b82a12a208a52f304e0~mv2.jpg',name:'Toby, Derek, Greg & Ian selfie'},
+    {url:'https://static.wixstatic.com/media/1b693f_497568b602fb4817973553fa34e927b5~mv2.jpg',name:'DB, MH, GJ, AH'},
+    {url:'https://static.wixstatic.com/media/1b693f_a4cd6d09fc844bb096419967464bfbb7~mv2.jpg',name:'Presentation Group Photo'},
+    {url:'https://static.wixstatic.com/media/1b693f_57b13da9bc0746b8820e542b79615d7a~mv2.jpg',name:'Queen Phillipa'},
+    {url:'https://static.wixstatic.com/media/1b693f_0d81148c4efa41199b09a8888f6a0be9~mv2.jpg',name:'Group Photo'}
+  ],
+  '2023':[
+    {url:'https://static.wixstatic.com/media/1b693f_65720adfc3224651962c892ed3bcfea7~mv2.jpg',name:'Spitfires too early at Chestfield GC'},
+    {url:'https://static.wixstatic.com/media/1b693f_a24fcca998744a41bb286e228ee3b1c6~mv2.jpg',name:'A gaggle of Spitfires and Guests in the Chestfield GC Bar'},
+    {url:'https://static.wixstatic.com/media/1b693f_add4f0968a3a42a4b6cfcae50707feff~mv2.jpg',name:'Doug & Roger posing'},
+    {url:'https://static.wixstatic.com/media/1b693f_f510eacedf4f4ce5a3d5f7cb21479da1~mv2.jpg',name:'Andy Morris & Roger'},
+    {url:'https://static.wixstatic.com/media/1b693f_cab5a757f3fe4f6f895b1bc2a80a34f3~mv2.jpg',name:'PB, ST & 2 x MH in Queen Phillipa Courtyard'},
+    {url:'https://static.wixstatic.com/media/1b693f_bb1b26f43d4e4e95860594bb93f6ab7d~mv2.jpg',name:'Andy M & Mike not interested in Mick teeing off'},
+    {url:'https://static.wixstatic.com/media/1b693f_adda746da4094d59a8723957d76f797b~mv2.jpg',name:'Chillin at Queen Phillipa courtyard'},
+    {url:'https://static.wixstatic.com/media/1b693f_90c3a283da594296a4cef582d898f896~mv2.jpg',name:'Mick trying to hide'},
+    {url:'https://static.wixstatic.com/media/1b693f_8d0dfc01ab6943ef93b28594b3f463ec~mv2.jpg',name:'Gibbo holding on to something'},
+    {url:'https://static.wixstatic.com/media/1b693f_75b35aef27804f4db8622ecdc991c995~mv2.jpg',name:'Gordy attempting to blend in'},
+    {url:'https://static.wixstatic.com/media/1b693f_b041e1b1dc944bdf8bb9a00b6180339e~mv2.jpg',name:'Andy Morris definitely blending in'}
+  ]
+};
+
+var BLOB_YEARS={'2026':true};
+var DATA={},YEARS=[],BLOB_DATA={};
+var lbPhotos=[],lbIdx=0;
+
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function jsStr(s){return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"').replace(/\n/g,' ').replace(/\r/g,' ');}
+function parse(t){
+  var rows=[],row=[],c='',q=false;
+  for(var i=0;i<t.length;i++){var h=t[i];if(h==='"')q=!q;else if(h===','&&!q){row.push(c.trim());c='';}else if((h==='\n'||(h==='\r'&&t[i+1]==='\n'))&&!q){if(h==='\r')i++;row.push(c.trim());c='';rows.push(row);row=[];}else c+=h;}
+  if(c||row.length){row.push(c.trim());rows.push(row);}return rows;
+}
+function isGuest(n){return String(n||'').includes('(G)');}
+function cleanName(n){return String(n||'').replace(/\s*\(G\)\s*/,'').trim();}
+function isDNP(score,posn){return !score||score===''||score==='0'||posn==='99';}
+
+function findWinners(players){
+  var pretour=null,tour=null,guest=null;
+  players.forEach(function(p){
+    var pp=parseInt(p[6],10);
+    if(pp===1&&!pretour)pretour={name:p[3],score:p[5],course:p[4]};
+    var op=parseInt(p[19],10),total=parseInt(p[18],10)||0;
+    if(total>0){
+      if(isGuest(p[3])){if(!guest||op<parseInt(guest.posn,10))guest={name:p[3],score:p[18],posn:p[19]};}
+      else{if(!tour||op<parseInt(tour.posn,10))tour={name:p[3],score:p[18],posn:p[19]};}
+    }
+  });
+  return{pretour:pretour,tour:tour,guest:guest};
+}
+
+function photoHtml(src,name,cls,alt){
+  return '<img class="'+esc(cls)+'" src="'+esc(src)+'" alt="'+esc(alt||name||'')+'" onclick="openLB(\''+jsStr(src)+'\',\''+jsStr(name||'')+'\')">';
+}
+
+function makeTable(players,scoreIdx,posnIdx,label){
+  var sorted=players.filter(function(p){return !isDNP(p[scoreIdx],p[posnIdx]);}).sort(function(a,b){return (parseInt(a[posnIdx],10)||99)-(parseInt(b[posnIdx],10)||99);});
+  if(!sorted.length)return'<p style="padding:10px;color:var(--steel)">No results</p>';
+  var course=sorted[0][scoreIdx-1]||label;
+  var s='<div class="course-name">📍 '+esc(course)+'</div><table><tr><th>Player</th><th>Pos</th><th>Pts</th></tr>';
+  sorted.forEach(function(r){
+    var pos=parseInt(r[posnIdx],10)||0;
+    var cls=pos===1?'gold':pos===2?'silver':pos===3?'bronze':'';
+    var g=isGuest(r[3]);if(g)cls+=' guest';
+    s+='<tr class="'+cls+'"><td>'+esc(cleanName(r[3]))+(g?'<span class="guest-tag">(G)</span>':'')+'</td><td>'+pos+'</td><td>'+esc(r[scoreIdx])+'</td></tr>';
+  });
+  return s+'</table>';
+}
+
+function makeOverall(players){
+  var sorted=players.filter(function(p){return(parseInt(p[18],10)||0)>0;}).sort(function(a,b){return(parseInt(a[19],10)||99)-(parseInt(b[19],10)||99);});
+  if(!sorted.length)return'<p style="padding:10px;color:var(--steel)">No results</p>';
+  var s='<table><tr><th>Player</th><th>Pos</th><th>Pre</th><th>D1</th><th>D2</th><th>Sub</th><th>D3</th><th>Total</th></tr>';
+  sorted.forEach(function(r){
+    var pos=parseInt(r[19],10)||0;
+    var cls=pos===1?'gold':pos===2?'silver':pos===3?'bronze':'';
+    var g=isGuest(r[3]);if(g)cls+=' guest';
+    var pre=isDNP(r[5],r[6])?'<span class="dnp">-</span>':esc(r[5]);
+    var d1=isDNP(r[8],r[9])?'<span class="dnp">-</span>':esc(r[8]);
+    var d2=isDNP(r[11],r[12])?'<span class="dnp">-</span>':esc(r[11]);
+    var sub=parseInt(r[13],10)||0;
+    var d3=isDNP(r[16],r[17])?'<span class="dnp">-</span>':esc(r[16]);
+    s+='<tr class="'+cls+'"><td>'+esc(cleanName(r[3]))+(g?'<span class="guest-tag">(G)</span>':'')+'</td><td>'+pos+'</td><td>'+pre+'</td><td>'+d1+'</td><td>'+d2+'</td><td>'+(sub>0?sub:'<span class="dnp">-</span>')+'</td><td>'+d3+'</td><td><b>'+esc(r[18])+'</b></td></tr>';
+  });
+  return s+'</table>';
+}
+
+function makeBlobTable(year){
+  var rows=BLOB_DATA[year];
+  if(!rows||!rows.length)return'<p style="padding:10px;color:var(--steel)">No blob data available</p>';
+  var headers=rows[0];
+  var dataRows=rows.slice(1).filter(function(r){var n=r[0]||'';return n&&n!=='Total'&&n!=='Average Blobs'&&n!=='';});
+  dataRows.sort(function(a,b){return (parseFloat(b[b.length-1])||0)-(parseFloat(a[a.length-1])||0);});
+  var totalRow=rows.slice(1).find(function(r){return(r[0]||'').trim()==='Total';});
+  var avgRow=rows.slice(1).find(function(r){return(r[0]||'').trim()==='Average Blobs';});
+  var s='<table><tr>';
+  headers.forEach(function(h,i){s+=i===0?'<th style="text-align:left">'+esc(h)+'</th>':'<th>'+esc(h)+'</th>';});
+  s+='</tr>';
+  var rank=0,prevTotal=null;
+  dataRows.forEach(function(r){
+    var total=parseFloat(r[r.length-1])||0;
+    if(total!==prevTotal)rank++;prevTotal=total;
+    var cls=rank===1?'gold':rank===2?'silver':rank===3?'bronze':'';
+    var g=isGuest(r[0]);if(g)cls+=' guest';
+    s+='<tr class="'+cls+'">';
+    r.forEach(function(cell,i){
+      if(i===0)s+='<td>'+esc(g?cleanName(cell):cell||'')+(g?'<span class="guest-tag">(G)</span>':'')+'</td>';
+      else if(!cell||cell==='')s+='<td><span class="dnp">-</span></td>';
+      else if(i===r.length-1)s+='<td><b>'+esc(cell)+'</b></td>';
+      else s+='<td>'+esc(cell)+'</td>';
+    });
+    s+='</tr>';
+  });
+  if(totalRow){s+='<tr class="blob-total">';totalRow.forEach(function(c,i){s+='<td>'+(i===0?'<b>':'')+(esc(c||''))+(i===0?'</b>':'')+'</td>';});s+='</tr>';}
+  if(avgRow){s+='<tr class="blob-avg">';avgRow.forEach(function(c){s+='<td>'+esc(c||'')+'</td>';});s+='</tr>';}
+  return s+'</table>';
+}
+
+function makeGallery(year){
+  var photos=GALLERIES[year];
+  if(!photos||!photos.length)return'<p style="padding:10px;color:var(--steel)">No photos available</p>';
+  var s='<div class="photo-grid">';
+  photos.forEach(function(p,i){
+    var url=p.url||p;
+    var name=p.name||('Photo '+(i+1));
+    s+='<img class="photo-thumb" src="'+esc(url)+'" alt="'+esc(name)+'" title="'+esc(name)+'" loading="lazy" onclick="openGallery(\''+esc(year)+'\','+i+')">';
+  });
+  s+='</div><div class="photo-count">'+photos.length+' photos &mdash; click any to expand &mdash; use arrows to browse</div>';
+  return s;
+}
+
+function section(id,title,body,open){
+  return'<div class="sec"><div class="sec-title" onclick="toggle(\''+id+'\')">'+title+'<span class="arrow '+(open?'open':'')+'" id="arr-'+id+'">▼</span></div><div class="sec-body '+(open?'':'hidden')+'" id="'+id+'">'+body+'</div></div>';
+}
+function toggle(id){var el=document.getElementById(id),arr=document.getElementById('arr-'+id);if(!el||!arr)return;el.classList.toggle('hidden');arr.classList.toggle('open');}
+
+function showLB(src,name,hasnav,idx,total){
+  var lb=document.getElementById('lightbox');
+  document.getElementById('lb-img').src=src;
+  document.getElementById('lb-img').alt=name||'';
+  var label=document.getElementById('lb-name');
+  var parts=(name||'').split(' - ');
+  if(parts.length>=2){label.innerHTML='<span class="lb-title">'+esc(parts[0])+'</span><span class="lb-player">'+esc(parts.slice(1).join(' - '))+'</span>';}
+  else{label.innerHTML='<span class="lb-player">'+esc(name||'')+'</span>';}
+  document.getElementById('lb-prev').style.display=hasnav?'block':'none';
+  document.getElementById('lb-next').style.display=hasnav?'block':'none';
+  document.getElementById('lb-counter').textContent=hasnav?(idx+1)+' / '+total:'';
+  lb.classList.add('active');
+}
+var lbYear='';
+
+function openLB(src,name){lbPhotos=[];lbIdx=0;lbYear='';showLB(src,name,false,0,0);}
+
+function openGallery(year,idx){
+  lbYear=year;
+  lbPhotos=GALLERIES[year]||[];
+  lbIdx=idx;
+  var p=lbPhotos[idx];
+  var url=p.url||p;
+  var name=p.name||('Photo '+(idx+1));
+  showLB(url,year+' Tour - '+name,true,idx,lbPhotos.length);
+}
+
+function lbNav(dir){
+  if(!lbPhotos.length)return;
+  lbIdx=(lbIdx+dir+lbPhotos.length)%lbPhotos.length;
+  var p=lbPhotos[lbIdx];
+  var url=p.url||p;
+  var name=p.name||('Photo '+(lbIdx+1));
+  document.getElementById('lb-img').src=url;
+  document.getElementById('lb-counter').textContent=(lbIdx+1)+' / '+lbPhotos.length;
+  var caption=lbYear+' Tour - '+name;
+  var parts=caption.split(' - ');
+  document.getElementById('lb-name').innerHTML='<span class="lb-title">'+esc(parts[0])+'</span><span class="lb-player">'+esc(parts.slice(1).join(' - '))+'</span>';
+}
+function closeLB(){document.getElementById('lightbox').classList.remove('active');document.getElementById('lb-img').src='';lbPhotos=[];lbIdx=0;}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLB();if(e.key==='ArrowLeft')lbNav(-1);if(e.key==='ArrowRight')lbNav(1);});
+
+// Listen for setYear message from Wix page code
+window.addEventListener('message',function(e){
+  if(e.data&&e.data.type==='setYear'&&e.data.year&&DATA[e.data.year]){
+    renderYear(e.data.year);
+  }
+});
+
+function renderYear(year){
+  var btns=document.querySelectorAll('.year-btn');
+  for(var i=0;i<btns.length;i++)btns[i].classList.toggle('active',btns[i].dataset.year==year);
+  var players=DATA[year]||[],w=findWinners(players);
+  var ph=PHOTOS[year]||{},ex=EXTRAS[year]||{};
+  var s='';
+
+  // Group photo
+  if(ph.group)s+=photoHtml(ph.group,'Tour '+year+' Group Photo','group-photo','Tour '+year+' Group Photo');
+
+  // Winner cards
+  s+='<div class="winners">';
+  if(w.tour){s+='<div class="win-card tour-w"><div class="win-label">Tour Winner</div>'+(ph.tour?photoHtml(ph.tour,'Tour Winner - '+cleanName(w.tour.name),'win-photo',cleanName(w.tour.name)):'<div class="win-medal">🏆</div>')+'<div class="win-name">'+esc(cleanName(w.tour.name))+'</div><div class="win-score">'+esc(w.tour.score)+' pts</div></div>';}
+  if(w.guest||ex.guestName){var gN=ex.guestName||(w.guest?cleanName(w.guest.name):''),gS=w.guest?esc(w.guest.score)+' pts':'';s+='<div class="win-card guest-w"><div class="win-label">Best Guest Trophy</div>'+(ph.guest?photoHtml(ph.guest,'Best Guest Trophy - '+gN,'win-photo',gN):'<div class="win-medal">⭐</div>')+'<div class="win-name">'+esc(gN)+'</div><div class="win-score">'+gS+'</div></div>';}
+  if(w.pretour){s+='<div class="win-card pretour-w"><div class="win-label">Pre-Tour Winner</div>'+(ph.pretour?photoHtml(ph.pretour,'Pre-Tour Winner - '+cleanName(w.pretour.name),'win-photo',cleanName(w.pretour.name)):'<div class="win-medal">🥇</div>')+'<div class="win-name">'+esc(cleanName(w.pretour.name))+'</div><div class="win-score">'+esc(w.pretour.score)+' pts &middot; '+esc(w.pretour.course)+'</div></div>';}
+  if(ph.ntp){var ntpN=ex.ntp||'';s+='<div class="win-card ntp-w"><div class="win-label">Nearest The Pin</div>'+photoHtml(ph.ntp,'Nearest The Pin - '+ntpN,'win-photo','NTP Winner')+'<div class="win-name">'+esc(ntpN)+'</div><div class="win-score">&nbsp;</div></div>';}
+  if(ph.blob){var blbN=ex.blob||'';s+='<div class="win-card blob-w"><div class="win-label">Highest Blob Count</div>'+photoHtml(ph.blob,'Highest Blob Count - '+blbN,'win-photo','Blob Winner')+'<div class="win-name">'+esc(blbN)+'</div><div class="win-score">&nbsp;</div></div>';}
+  s+='</div>';
+
+  // Sections - ORDER: Tour Report, Overall, Pre-Tour, Day1, Day2, Day3, Blob, Photos
+  if(REPORTS[year]){
+    var pdfUrl=REPORTS[year];
+    // NOTE: viewerUrl is NOT escaped with esc() to prevent & becoming &amp; which breaks the iframe
+    var viewerUrl='https://docs.google.com/viewer?url='+encodeURIComponent(pdfUrl)+'&embedded=true';
+    var pdfBody='<div style="padding:8px;background:var(--navy-2)"><iframe src="'+viewerUrl+'" style="width:100%;height:600px;border:none;border-radius:4px" allowfullscreen></iframe><div style="text-align:center;margin-top:8px"><a href="'+esc(pdfUrl)+'" target="_blank" style="color:var(--sky);font-family:\'Barlow Condensed\',sans-serif;font-size:.85rem;text-transform:uppercase;letter-spacing:.1em">⬇ Download PDF</a></div></div>';
+    s+=section('report-'+year,'📄 Tour Report',pdfBody,false);
+  }
+  s+=section('ov-'+year,'🏆 Overall Results',makeOverall(players),true);
+  s+=section('pt-'+year,'📋 Pre-Tour',makeTable(players,5,6,'Pre-Tour'),false);
+  s+=section('d1-'+year,'📋 Day 1',makeTable(players,8,9,'Day 1'),false);
+  s+=section('d2-'+year,'📋 Day 2',makeTable(players,11,12,'Day 2'),false);
+  s+=section('d3-'+year,'📋 Day 3',makeTable(players,16,17,'Day 3'),false);
+  if(BLOB_YEARS[year])s+=section('blob-'+year,'🟡 Blob Count',makeBlobTable(year),false);
+  if(GALLERIES[year])s+=section('gallery-'+year,'📷 Tour Photos ('+GALLERIES[year].length+')',makeGallery(year),false);
+
+  document.getElementById('content').innerHTML=s;
+}
+
+Promise.all([
+  fetch(CSV).then(function(r){return r.text();}),
+  fetch(BLOB_CSV).then(function(r){return r.text();}).catch(function(){return '';})
+]).then(function(results){
+  var rows=parse(results[0]);
+  rows.slice(1).forEach(function(r){var y=r[2];if(!y)return;if(!DATA[y])DATA[y]=[];DATA[y].push(r);});
+  if(results[1]){
+    var br=parse(results[1]);
+    var tm=br[0]&&br[0][0]?br[0][0].match(/\d{4}/):null;
+    BLOB_DATA[tm?tm[0]:'2026']=br.slice(1);
+  }
+  YEARS=Object.keys(DATA).sort(function(a,b){return b-a;});
+  var tabs='';
+  YEARS.forEach(function(y){tabs+='<button class="year-btn" data-year="'+esc(y)+'" onclick="renderYear(\''+esc(y)+'\')">'+esc(y)+'</button>';});
+  document.getElementById('tabs').innerHTML=tabs;
+  if(YEARS.length){
+    // Support linking to a specific year via hash (#2021) or query param (?year=2021)
+    var hash=window.location.hash.replace('#','');
+    var params=new URLSearchParams(window.location.search);
+    var yearParam=params.get('year')||'';
+    var startYear=(hash&&DATA[hash])?hash:(yearParam&&DATA[yearParam])?yearParam:YEARS[0];
+    renderYear(startYear);
+    // Signal to Wix page code that iframe is ready
+    try{window.parent.postMessage({type:'iframeReady'},'*');}catch(e){}
+  }
+  else document.getElementById('content').innerHTML='<div class="loading">No tour data found.</div>';
+}).catch(function(e){document.getElementById('content').innerHTML='<div class="loading">Error: '+esc(e.message)+'</div>';});
+
+document.addEventListener('click',function(e){
+  var a=e.target.closest('a[href]');if(!a)return;
+  var url=a.getAttribute('href');if(!url||url==='#')return;
+  e.preventDefault();
+  if(a.getAttribute('target')==='_blank'){window.open(url,'_blank');return;}
+  try{window.parent.postMessage({type:'navigate',url:url},'*');}catch(err){}
+});
+</script>
+</body>
+</html>
