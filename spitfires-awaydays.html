@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Spitfires Awaydays</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Archivo:wght@400;500;600&display=swap');
+    :root{--navy:#0e2a47;--navy-2:#0a1f36;--navy-3:#071829;--sky:#5fb0e6;--cream:#f4f1e8;--steel:#b8c4d0;--line:rgba(159,208,240,.18);--red:#d1232a;--gold:#c9a84c;--silver:#b0bec5;--bronze:#cd7f32}
+    *{margin:0;padding:0;box-sizing:border-box}
+    html,body{width:100%;min-height:100%;overflow-x:hidden;background:var(--navy-3)}
+    body{font-family:'Archivo',sans-serif;color:var(--cream);font-size:12px;padding-bottom:20px}
+    .title-bar{display:flex;align-items:center;justify-content:center;gap:12px;padding:20px 16px 6px}
+    .title-icon{height:40px;width:auto;border-radius:4px;flex:0 0 auto}
+    .title{text-align:center;font-family:'Oswald',sans-serif;font-size:clamp(1.4rem,4vw,2.2rem);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--cream)}
+    .title .accent{color:var(--sky)}
+    .subtitle{text-align:center;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.3em;color:var(--steel);font-size:.8rem;margin-bottom:16px}
+    .year-tabs{display:flex;justify-content:center;gap:4px;padding:0 12px 16px;flex-wrap:wrap}
+    .year-btn{font-family:'Oswald',sans-serif;font-size:.95rem;font-weight:600;padding:8px 16px;border:1px solid var(--line);background:var(--navy-2);color:var(--steel);cursor:pointer;text-transform:uppercase;letter-spacing:.05em;transition:.2s;border-radius:4px}
+    .year-btn:hover{color:var(--cream);border-color:var(--sky);background:rgba(95,176,230,.1)}
+    .year-btn.active{color:var(--navy-3);background:var(--sky);border-color:var(--sky)}
+    .content{max-width:1000px;margin:0 auto;padding:0 12px 30px}
+    .loading{text-align:center;color:var(--gold);background:var(--navy-2);padding:20px;border:1px solid var(--line);border-radius:8px;font-weight:bold;font-size:14px}
+    /* Venue banner */
+    .venue-banner{text-align:center;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.2em;font-size:.9rem;color:var(--gold);background:var(--navy-2);border:1px solid var(--line);border-radius:6px;padding:10px;margin-bottom:14px}
+    /* Winner cards */
+    .winners{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+    .win-card{flex:1;min-width:140px;background:linear-gradient(160deg,var(--navy-2),var(--navy-3));border:1px solid var(--line);border-radius:8px;padding:12px 10px;text-align:center;transition:.2s;overflow:hidden}
+    .win-card:hover{border-color:rgba(95,176,230,.4);transform:translateY(-2px)}
+    .win-label{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.12em;font-weight:600;font-size:.7rem;margin-bottom:6px}
+    .win-card.champ-w .win-label{color:var(--gold)}
+    .win-card.overall-w .win-label{color:var(--cream)}
+    .win-card.ntp-w .win-label{color:#8bc34a}
+    .win-card.ld-w .win-label{color:var(--sky)}
+    .win-card.ntp2-w .win-label{color:var(--bronze)}
+    .win-photo{width:90px;height:90px;border-radius:50%;object-fit:cover;object-position:top center;border:3px solid var(--line);margin:0 auto 8px;display:block;box-shadow:0 2px 10px rgba(0,0,0,.4);cursor:pointer;transition:.25s}
+    .win-photo:hover{transform:scale(1.1);box-shadow:0 6px 18px rgba(0,0,0,.6)}
+    .win-card.champ-w .win-photo{border-color:var(--gold)}
+    .win-card.overall-w .win-photo{border-color:var(--cream)}
+    .win-card.ntp-w .win-photo{border-color:#8bc34a}
+    .win-card.ld-w .win-photo{border-color:var(--sky)}
+    .win-card.ntp2-w .win-photo{border-color:var(--bronze)}
+    .win-medal{font-size:1.4rem;margin-bottom:2px}
+    .win-name{font-family:'Oswald',sans-serif;font-weight:600;font-size:1rem;margin-bottom:2px}
+    .win-score{font-size:.78rem;color:var(--steel)}
+    /* Sections */
+    .sec{margin-bottom:14px}
+    .sec-title{font-family:'Oswald',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.05em;font-size:.95rem;color:var(--sky);padding:8px 12px;background:var(--navy-2);border:1px solid var(--line);border-radius:6px 6px 0 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+    .sec-title:hover{background:rgba(95,176,230,.08)}
+    .sec-title .arrow{transition:.3s;font-size:.8rem}
+    .sec-title .arrow.open{transform:rotate(180deg)}
+    .sec-body{border:1px solid var(--line);border-top:none;border-radius:0 0 6px 6px;overflow:hidden}
+    .sec-body.hidden{display:none}
+    /* Photo gallery grid */
+    .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;padding:10px;background:var(--navy-2)}
+    .photo-thumb{position:relative;border-radius:6px;overflow:hidden;cursor:pointer;border:1px solid var(--line);aspect-ratio:1/1;background:var(--navy-3)}
+    .photo-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:.25s}
+    .photo-thumb:hover img{transform:scale(1.08)}
+    .photo-thumb .cap{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,rgba(7,24,41,.9),transparent);color:var(--cream);font-size:9px;padding:10px 6px 4px;line-height:1.3}
+    /* NTP table */
+    .ntp-table{width:100%;border-collapse:collapse;font-size:11px}
+    .ntp-table th{background:var(--navy);color:var(--sky);padding:5px 8px;text-align:left;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:10px}
+    .ntp-table td{padding:5px 8px;border-bottom:1px solid var(--line);color:var(--cream);text-align:left}
+    .ntp-table tr:nth-child(even) td{background:rgba(17,34,64,.4)}
+    /* Results table */
+    table{border-collapse:collapse;width:100%;font-size:11px}
+    th{background:var(--navy);color:var(--sky);padding:5px 6px;text-align:center;font-size:10px;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em}
+    th:first-child{text-align:left;min-width:110px}
+    td{padding:4px 6px;text-align:center;border-bottom:1px solid var(--line);color:var(--cream)}
+    td:first-child{text-align:left}
+    tr:nth-child(even) td{background:rgba(17,34,64,.4)}
+    tr.gold td{background:rgba(201,168,76,.2)!important;color:var(--gold)!important;font-weight:bold}
+    tr.silver td{background:rgba(176,184,200,.12)!important;color:var(--silver)!important;font-weight:bold}
+    tr.bronze td{background:rgba(205,127,50,.15)!important;color:var(--bronze)!important;font-weight:bold}
+    .prev-winner{font-size:9px;color:var(--red);margin-left:3px}
+    .guest-tag{font-size:9px;color:var(--steel);margin-left:3px}
+    .dnp{color:rgba(168,216,234,.3)}
+    /* Lightbox */
+    #lightbox{display:none;position:absolute;top:0;left:0;width:100%;height:100vh;background:rgba(0,0,0,.92);box-shadow:0 0 0 6000px rgba(0,0,0,.92);z-index:99999;align-items:center;justify-content:center;flex-direction:column;padding:50px 20px 20px;cursor:pointer}
+    #lightbox.active{display:flex}
+    #lb-img{max-width:95%;max-height:80vh;border-radius:10px;border:3px solid var(--gold);box-shadow:0 12px 40px rgba(0,0,0,.8);object-fit:contain;background:#000;display:block}
+    #lb-name{color:var(--gold);font-family:'Oswald',sans-serif;font-size:1rem;font-weight:600;margin-top:12px;text-align:center;text-transform:uppercase;letter-spacing:.05em;width:100%;line-height:1.6}
+    #lb-name .lb-title{display:block;font-size:.75rem;color:var(--steel);letter-spacing:.2em;font-weight:500}
+    #lb-name .lb-player{display:block;font-size:1.15rem;color:var(--gold)}
+    #lb-close{position:absolute;top:12px;right:16px;color:var(--gold);font-size:32px;cursor:pointer;font-weight:bold;z-index:100000;line-height:1;user-select:none;transition:.2s}
+    #lb-close:hover{color:var(--cream);transform:scale(1.2)}
+    #lb-prev,#lb-next{position:absolute;top:50%;transform:translateY(-50%);color:var(--gold);font-size:42px;cursor:pointer;font-weight:bold;z-index:100000;user-select:none;transition:.2s;padding:10px 16px;line-height:1}
+    #lb-prev:hover,#lb-next:hover{color:var(--cream);transform:translateY(-50%) scale(1.15)}
+    #lb-prev{left:6px}
+    #lb-next{right:6px}
+    #lb-prev.hidden-nav,#lb-next.hidden-nav{display:none}
+    @media(max-width:600px){
+      .title-bar{padding:14px 10px 4px;gap:8px}
+      .title-icon{height:30px}
+      .title{font-size:1.2rem}
+      .year-btn{font-size:.78rem;padding:6px 10px}
+      .winners{gap:6px;flex-wrap:wrap}
+      .win-card{min-width:calc(50% - 6px);max-width:calc(50% - 6px);padding:8px 6px}
+      .win-photo{width:65px;height:65px}
+      .win-name{font-size:.88rem}
+      .win-label{font-size:.62rem}
+      .sec-title{font-size:.82rem;padding:6px 10px}
+      th,td{padding:3px 4px;font-size:10px}
+      .photo-grid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
+      #lb-prev,#lb-next{font-size:30px;padding:6px 10px}
+    }
+  </style>
+</head>
+<body>
+
+<div id="lightbox" onclick="closeLB()">
+  <span id="lb-close" onclick="closeLB();event.stopPropagation();">&times;</span>
+  <span id="lb-prev" onclick="prevPhoto();event.stopPropagation();">&#10094;</span>
+  <img id="lb-img" src="" alt="">
+  <span id="lb-next" onclick="nextPhoto();event.stopPropagation();">&#10095;</span>
+  <div id="lb-name"></div>
+</div>
+
+<div class="title-bar">
+  <img class="title-icon" src="https://static.wixstatic.com/media/1b693f_9b34aa3921a648d4885c75ba3dd350ca~mv2.jpg" alt="Spitfire">
+  <div class="title">Spitfires <span class="accent">Awaydays</span></div>
+  <img class="title-icon" src="https://static.wixstatic.com/media/1b693f_9b34aa3921a648d4885c75ba3dd350ca~mv2.jpg" alt="Spitfire">
+</div>
+<div class="subtitle">All Years</div>
+<div class="year-tabs" id="tabs"></div>
+<div class="content" id="content"><div class="loading">⛳ Loading data...</div></div>
+
+<script>
+var AWAY_CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vQKKGpiAak6QSyPDvAQngWkL-g1pNrm2D7vDFcc0HrJPN8U7caAXU3GekhhYXaLXfJ__wzkLxdmkRyV/pub?gid=1585593725&single=true&output=csv';
+var NTP_CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vS64bmqYchiQyNuD3HjrG6N9ZalwJ3tTfoPSyqeO7xEqLs6TGjuk4ey3QoCBe-eua_cNKedPYsHRO4t/pub?gid=1139477553&single=true&output=csv';
+
+var TROPHY_IMG='https://static.wixstatic.com/media/1b693f_a994ece35fb840998763df656ab94564~mv2.jpg';
+
+var PHOTOS={
+  '2022':{champ:'https://static.wixstatic.com/media/1b693f_9dd2fbb73e994de68514fc8110c2ebb5~mv2.jpg'},
+  '2023':{champ:'https://static.wixstatic.com/media/1b693f_5ebd281e639742ca8b550dca9b89424e~mv2.jpg', overall:'https://static.wixstatic.com/media/1b693f_f196421092df4e70a0797b0d39507d84~mv2.jpg'},
+  '2024':{champ:'https://static.wixstatic.com/media/1b693f_a36f3fadd55b4114b9e579005fc93303~mv2.jpg'},
+  '2025':{champ:'https://static.wixstatic.com/media/1b693f_38b9b793b79b4049a5e0b3fa4396ee02~mv2.jpg'},
+  '2026':{champ:'https://static.wixstatic.com/media/1b693f_f93004f5858f4a659e6063c0795e7a3c~mv2.jpeg', overall:'https://static.wixstatic.com/media/1b693f_1b85f48359ec4f57a5f6ec539e353f8e~mv2.jpeg'}
+};
+
+var REPORTS={
+  '2022':'https://drive.google.com/file/d/1DTFX3xEtnbbQPzToDRkVvongLA3yjB1z/preview',
+  '2023':'https://drive.google.com/file/d/1VcuKlvWe9c3bQMqDnoy7VggVGj6-37Nk/preview',
+  '2024':'https://drive.google.com/file/d/1DIRTXJrxaof_zfGTBAHmWlHITiFxd0rI/preview',
+  '2025':'https://drive.google.com/file/d/1wjqWVE_5sal7PbzjDTd3C7cwT2p79-qX/preview',
+  '2026':'https://1b693f64-4617-47ed-bde7-1c2c9cdcf09e.usrfiles.com/ugd/1b693f_d2b9fc0f35f04ad8a9148aa44491d6c5.pdf'
+};
+
+/* Photo gallery per year — add as many entries as you like per year.
+   caption is optional and shows under the thumbnail and in the lightbox. */
+var GALLERY={
+  '2026':[
+    {src:'https://static.wixstatic.com/media/1b693f_f93004f5858f4a659e6063c0795e7a3c~mv2.jpeg', caption:'Awayday Champion - Ian Johnson'},
+    {src:'https://static.wixstatic.com/media/1b693f_1b85f48359ec4f57a5f6ec539e353f8e~mv2.jpeg', caption:'Overall Winner - Ian Rutland'},
+    {src:'https://static.wixstatic.com/media/1b693f_d0097326b618480c8d1d9d9b2444259b~mv2.jpeg', caption:'Runner-Up - Alan Jepson'},
+    {src:'https://static.wixstatic.com/media/1b693f_575edf1334b34a96aead61d838f06bd0~mv2.jpeg', caption:'3rd Place - Ian Nicol'},
+    {src:'https://static.wixstatic.com/media/1b693f_a8a2e85c91e74e66b9e290f1411c08b4~mv2.jpeg', caption:'Longest Drive (14th) & Nearest the Pin (7th) - Greg Jackson, Nearest the Pin in 2 (18th) - Brian Simms'},
+    {src:'https://static.wixstatic.com/media/1b693f_60e711822244448ab3aa1be3e70cf1f0~mv2.jpeg', caption:'Last Place - Denis Filby'},
+    {src:'https://static.wixstatic.com/media/1b693f_464512f07b494408805c0c90c20e8aa5~mv2.jpeg', caption:'Organiser Alan Goddard with his Special Box'},
+    {src:'https://static.wixstatic.com/media/1b693f_9ffb50b083774c718c4198d313f4e9d9~mv2.jpeg', caption:'Group Photo waiting for the Results'}
+  ]
+};
+
+var DATA={},NTP={},YEARS=[];
+var lbGallery=[],lbIndex=0;
+
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function jsStr(s){return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"').replace(/\n/g,' ').replace(/\r/g,' ');}
+
+function parse(t){
+  var rows=[],row=[],c='',q=false;
+  for(var i=0;i<t.length;i++){var h=t[i];if(h==='"')q=!q;else if(h===','&&!q){row.push(c.trim());c='';}else if((h==='\n'||(h==='\r'&&t[i+1]==='\n'))&&!q){if(h==='\r')i++;row.push(c.trim());c='';rows.push(row);row=[];}else c+=h;}
+  if(c||row.length){row.push(c.trim());rows.push(row);}return rows;
+}
+
+function isPrevWinner(name){return name.startsWith('*')||name.endsWith('*');}
+function isGuest(name){return /\(G\)/i.test(name||'');}
+function cleanName(n){return String(n||'').replace(/\*/g,'').replace(/\(G\)/gi,'').trim();}
+function fmt(v){if(!v||v==='')return'-';var n=parseFloat(v);return isNaN(n)?v:n%1===0?String(n):n.toFixed(1);}
+
+function photoHtml(src,name,cls){
+  return '<img class="win-photo '+esc(cls)+'" src="'+esc(src)+'" alt="'+esc(name)+'" onclick="openLB(\''+jsStr(src)+'\',\''+jsStr(name)+'\')">';
+}
+
+function section(id,title,body,open){
+  return'<div class="sec"><div class="sec-title" onclick="toggle(\''+id+'\')">'+title+'<span class="arrow '+(open?'open':'')+'" id="arr-'+id+'">▼</span></div><div class="sec-body '+(open?'':'hidden')+'" id="'+id+'">'+body+'</div></div>';
+}
+function toggle(id){var el=document.getElementById(id),arr=document.getElementById('arr-'+id);if(!el||!arr)return;el.classList.toggle('hidden');arr.classList.toggle('open');}
+
+/* Single-image lightbox (winner headshots, trophy) — no prev/next */
+var lastClickY=0;
+document.addEventListener('click',function(e){lastClickY=e.pageY;},true);
+function placeLB(){
+  var lb=document.getElementById('lightbox'),img=document.getElementById('lb-img');
+  if(lb.classList.contains('active'))return;
+  var H=Math.min(window.innerHeight||720,720);
+  var docH=Math.max(document.documentElement.scrollHeight,H);
+  lb.style.top=Math.max(0,Math.min(lastClickY-H/2,docH-H))+'px';lb.style.height=H+'px';
+  img.style.maxHeight=(H-150)+'px';
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      var r=es[0].intersectionRect;io.disconnect();
+      if(r&&r.height>200){lb.style.top=(window.pageYOffset+r.top)+'px';lb.style.height=r.height+'px';img.style.maxHeight=Math.max(120,r.height-150)+'px';}
+    });
+    io.observe(document.documentElement);
+  }
+}
+function openLB(src,name){
+  lbGallery=[];lbIndex=0;
+  document.getElementById('lb-prev').classList.add('hidden-nav');
+  document.getElementById('lb-next').classList.add('hidden-nav');
+  showLBImage(src,name);
+  placeLB();
+  document.getElementById('lightbox').classList.add('active');
+}
+
+/* Gallery lightbox — prev/next navigation through a year's GALLERY array */
+function openGallery(year,idx){
+  lbGallery=GALLERY[year]||[];
+  lbIndex=idx;
+  if(!lbGallery.length)return;
+  var showNav=lbGallery.length>1;
+  document.getElementById('lb-prev').classList.toggle('hidden-nav',!showNav);
+  document.getElementById('lb-next').classList.toggle('hidden-nav',!showNav);
+  var item=lbGallery[lbIndex];
+  showLBImage(item.src,item.caption||'');
+  placeLB();
+  document.getElementById('lightbox').classList.add('active');
+}
+function nextPhoto(){if(!lbGallery.length)return;lbIndex=(lbIndex+1)%lbGallery.length;var item=lbGallery[lbIndex];showLBImage(item.src,item.caption||'');}
+function prevPhoto(){if(!lbGallery.length)return;lbIndex=(lbIndex-1+lbGallery.length)%lbGallery.length;var item=lbGallery[lbIndex];showLBImage(item.src,item.caption||'');}
+
+function showLBImage(src,name){
+  document.getElementById('lb-img').src=src;
+  document.getElementById('lb-img').alt=name||'';
+  var parts=(name||'').split(' - ');
+  var label=document.getElementById('lb-name');
+  if(parts.length>=2){label.innerHTML='<span class="lb-title">'+esc(parts[0])+'</span><span class="lb-player">'+esc(parts.slice(1).join(' - '))+'</span>';}
+  else{label.innerHTML='<span class="lb-player">'+esc(name||'')+'</span>';}
+}
+function closeLB(){document.getElementById('lightbox').classList.remove('active');document.getElementById('lb-img').src='';lbGallery=[];lbIndex=0;}
+document.addEventListener('keydown',function(e){
+  if(!document.getElementById('lightbox').classList.contains('active'))return;
+  if(e.key==='Escape')closeLB();
+  if(e.key==='ArrowRight')nextPhoto();
+  if(e.key==='ArrowLeft')prevPhoto();
+});
+
+function makeResults(year){
+  var players=(DATA[year]||[]).filter(function(r){
+    // Extra safety - only include rows matching this year
+    return String(r[0]).trim()===String(year).trim();
+  });
+  if(!players||!players.length)return'<p style="padding:10px;color:var(--steel)">No results</p>';
+  var s='<div style="overflow-x:auto"><table><tr><th>Player</th><th>Pos</th><th>HC Idx</th><th>Crs HC</th><th>HC</th><th>Score</th><th>B9</th><th>B6</th><th>B3</th></tr>';
+  players.forEach(function(r){
+    var pos=parseInt(r[21])||0;
+    var cls=pos===1?'gold':pos===2?'silver':pos===3?'bronze':'';
+    var rawName=r[2]||'';
+    var rawSurn=r[3]||'';
+    var prev=isPrevWinner(rawName)||isPrevWinner(rawSurn);
+    var guest=isGuest(rawName)||isGuest(rawSurn);
+    var fullName=cleanName(rawName)+' '+cleanName(rawSurn);
+    var prevTag=prev?'<span class="prev-winner" title="Previous year\'s winner - 2 shot cut">✂</span>':'';
+    var guestTag=guest?'<span class="guest-tag" title="Guest player">(G)</span>':'';
+    var b9=fmt(r[8]),b6=fmt(r[9]),b3=fmt(r[10]);
+    s+='<tr class="'+cls+'"><td>'+esc(fullName.trim())+prevTag+guestTag+'</td><td><b>'+pos+'</b></td><td>'+fmt(r[4])+'</td><td>'+fmt(r[5])+'</td><td>'+fmt(r[6])+'</td><td><b>'+fmt(r[7])+'</b></td><td>'+(b9==='-'?'<span class="dnp">-</span>':b9)+'</td><td>'+(b6==='-'?'<span class="dnp">-</span>':b6)+'</td><td>'+(b3==='-'?'<span class="dnp">-</span>':b3)+'</td></tr>';
+  });
+  return s+'</table></div><div style="padding:6px 10px;font-size:10px;color:var(--steel);background:var(--navy-2)">✂ = Previous year\'s winner (2 shot cut applied)</div>';
+}
+
+function makeNTP(year){
+  var items=NTP[year];
+  if(!items||!items.length)return'<p style="padding:10px;color:var(--steel)">No NTP/LD data</p>';
+  var s='<table class="ntp-table"><tr><th>Prize</th><th>Winner</th></tr>';
+  items.forEach(function(r){
+    s+='<tr><td>'+esc(r[2])+'</td><td>'+esc(r[3]+' '+r[4])+'</td></tr>';
+  });
+  return s+'</table>';
+}
+
+function reportIframeSrc(url){
+  if(!url)return '';
+  // Google Drive /preview links already embed fine as-is.
+  // Anything else (e.g. a raw PDF hosted on usrfiles.com) gets routed through
+  // Google's viewer, since many hosts block direct iframe embedding of their files.
+  if(url.indexOf('drive.google.com')>-1)return url;
+  return 'https://docs.google.com/viewer?embedded=true&url='+encodeURIComponent(url);
+}
+
+function makeGallery(year){
+  var items=GALLERY[year];
+  if(!items||!items.length)return'<p style="padding:10px;color:var(--steel)">No photos yet</p>';
+  var s='<div class="photo-grid">';
+  items.forEach(function(item,i){
+    var cap=item.caption?'<div class="cap">'+esc(item.caption)+'</div>':'';
+    s+='<div class="photo-thumb" onclick="openGallery(\''+esc(year)+'\','+i+')"><img src="'+esc(item.src)+'" alt="'+esc(item.caption||'')+'">'+cap+'</div>';
+  });
+  return s+'</div>';
+}
+
+function renderYear(year){
+  var btns=document.querySelectorAll('.year-btn');
+  for(var i=0;i<btns.length;i++)btns[i].classList.toggle('active',btns[i].dataset.year==year);
+  var players=DATA[year]||[];
+  var ph=PHOTOS[year]||{};
+  var venue=players.length?players[0][1]:'';
+
+  // Overall Winner = best position regardless of guest status.
+  // Awayday Champion = best position among Spitfires members only (the actual trophy - guests aren't eligible).
+  var overallWinner=null,champWinner=null;
+  players.forEach(function(p){
+    var pos=parseInt(p[21])||99;
+    var rawFirst=p[2]||'',rawSurn=p[3]||'';
+    var guest=isGuest(rawFirst)||isGuest(rawSurn);
+    var fullName=cleanName(rawFirst)+' '+cleanName(rawSurn);
+    if(pos===1&&!overallWinner)overallWinner={name:fullName,score:p[7],guest:guest};
+    if(!guest&&(!champWinner||pos<champWinner.pos))champWinner={name:fullName,score:p[7],pos:pos};
+  });
+  var s='';
+
+  // Venue banner
+  if(venue)s+='<div class="venue-banner">📍 '+esc(venue)+'</div>';
+
+  // Winner cards
+  s+='<div class="winners">';
+  // Awayday Champion (Spitfires members only - the actual trophy)
+  s+='<div class="win-card champ-w"><div class="win-label">Awayday Champion</div>';
+  if(ph.champ)s+=photoHtml(ph.champ,'Awayday Champion - '+(champWinner?champWinner.name:''),'');
+  else s+='<div class="win-medal">🏆</div>';
+  if(champWinner){s+='<div class="win-name">'+esc(champWinner.name)+'</div><div class="win-score">'+esc(champWinner.score)+' pts</div>';}
+  s+='</div>';
+  // Overall Winner - only shown as a separate card when a guest topped the leaderboard
+  if(overallWinner&&champWinner&&overallWinner.name!==champWinner.name){
+    s+='<div class="win-card overall-w"><div class="win-label">Overall Winner'+(overallWinner.guest?' (Guest)':'')+'</div>';
+    if(ph.overall)s+=photoHtml(ph.overall,'Overall Winner - '+overallWinner.name,'');
+    else s+='<div class="win-medal">🥇</div>';
+    s+='<div class="win-name">'+esc(overallWinner.name)+'</div><div class="win-score">'+esc(overallWinner.score)+' pts</div>';
+    s+='</div>';
+  }
+  // NTP/LD winners from NTP data
+  var ntpItems=NTP[year]||[];
+  ntpItems.forEach(function(r){
+    var prize=r[2]||'';
+    var name=(r[3]||'')+' '+(r[4]||'');
+    var cls=prize.indexOf('LD')>-1?'ld-w':prize.indexOf('in 2')>-1?'ntp2-w':'ntp-w';
+    var medal=prize.indexOf('LD')>-1?'🏌️':prize.indexOf('in 2')>-1?'⛳':'📍';
+    s+='<div class="win-card '+cls+'"><div class="win-label">'+esc(prize)+'</div><div class="win-medal">'+medal+'</div><div class="win-name">'+esc(name.trim())+'</div><div class="win-score">&nbsp;</div></div>';
+  });
+  s+='</div>';
+
+  // Trophy image
+  s+='<div style="text-align:center;margin-bottom:14px"><img src="'+esc(TROPHY_IMG)+'" style="height:120px;width:auto;object-fit:contain;border-radius:8px;cursor:pointer;filter:drop-shadow(0 4px 12px rgba(0,0,0,.5));transition:.3s" onclick="openLB(\''+jsStr(TROPHY_IMG)+'\',\'Awayday Trophy\')" onmouseover="this.style.transform=\'scale(1.05)\'" onmouseout="this.style.transform=\'scale(1)\'"></div>';
+
+  // Sections
+  if(GALLERY[year]&&GALLERY[year].length){
+    s+=section('gallery-'+year,'📷 Photos',makeGallery(year),true);
+  }
+  if(REPORTS[year]){
+    var rawReportUrl=REPORTS[year];
+    var pdfBody='<div style="padding:8px;background:var(--navy-2)"><iframe src="'+reportIframeSrc(rawReportUrl)+'" style="width:100%;height:600px;border:none;border-radius:4px" allowfullscreen></iframe><div style="text-align:center;margin-top:8px"><a href="'+esc(rawReportUrl)+'" target="_blank" rel="noopener" style="color:var(--sky);font-family:\'Barlow Condensed\',sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:11px;text-decoration:underline">Open Report in New Tab ↗</a></div></div>';
+    s+=section('report-'+year,'📄 Awayday Report',pdfBody,false);
+  }
+  s+=section('results-'+year,'🏆 Results',makeResults(year),true);
+  s+=section('ntp-'+year,'📍 NTP / LD Winners',makeNTP(year),false);
+
+  document.getElementById('content').innerHTML=s;
+}
+
+function fetchCSV(url,tries){
+  tries=tries===undefined?2:tries;
+  return fetch(url).then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.text();
+  }).then(function(t){
+    if(t.trim().charAt(0)==='<')throw new Error('Not CSV');
+    return t;
+  }).catch(function(err){
+    if(tries>0)return new Promise(function(res){setTimeout(res,800);}).then(function(){return fetchCSV(url,tries-1);});
+    throw err;
+  });
+}
+Promise.all([
+  fetchCSV(AWAY_CSV),
+  fetchCSV(NTP_CSV)
+]).then(function(results){
+  // Parse Awaydays - skip rows 1 (title) and 2 (headers), data from row 3
+  var aRows=parse(results[0]);
+  aRows.slice(2).forEach(function(r){
+    var y=r[0]&&r[0].trim();if(!y)return;
+    if(!DATA[y])DATA[y]=[];
+    DATA[y].push(r);
+  });
+
+  // Parse NTP - skip rows 1 (title) and 2 (headers), data from row 3
+  var nRows=parse(results[1]);
+  nRows.slice(2).forEach(function(r){
+    var y=r[0]&&r[0].trim();if(!y)return;
+    if(!NTP[y])NTP[y]=[];
+    NTP[y].push(r);
+  });
+
+  YEARS=Object.keys(DATA).sort(function(a,b){return b-a;});
+  var tabs='';
+  YEARS.forEach(function(y){
+    tabs+='<button class="year-btn" data-year="'+esc(y)+'" onclick="renderYear(\''+esc(y)+'\')">'+esc(y)+'</button>';
+  });
+  document.getElementById('tabs').innerHTML=tabs;
+
+  if(YEARS.length){
+    var hash=window.location.hash.replace('#','');
+    var params=new URLSearchParams(window.location.search);
+    var yearParam=params.get('year')||'';
+    var startYear=(hash&&DATA[hash])?hash:(yearParam&&DATA[yearParam])?yearParam:YEARS[0];
+    renderYear(startYear);
+    try{window.parent.postMessage({type:'iframeReady'},'*');}catch(e){}
+  }
+}).catch(function(e){
+  document.getElementById('content').innerHTML='<div class="loading">Error: '+esc(e.message)+'</div>';
+});
+
+// Listen for setYear from page code
+window.addEventListener('message',function(e){
+  if(e.data&&e.data.type==='setYear'&&e.data.year&&DATA[e.data.year])renderYear(e.data.year);
+});
+
+document.addEventListener('click',function(e){
+  var a=e.target.closest('a[href]');if(!a)return;
+  var url=a.getAttribute('href');if(!url||url==='#')return;
+  e.preventDefault();
+  if(a.getAttribute('target')==='_blank'){window.open(url,'_blank');return;}
+  try{window.parent.postMessage({type:'navigate',url:url},'*');}catch(err){}
+});
+</script>
+</body>
+</html>
