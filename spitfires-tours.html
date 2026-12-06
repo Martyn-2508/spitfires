@@ -322,6 +322,16 @@ function showLB(src,name,hasnav,idx,total){
     var top=Math.max(0,Math.min(lastClickY-H/2,docH-H));
     lb.style.top=top+'px';lb.style.height=H+'px';
     document.getElementById('lb-img').style.maxHeight=(H-150)+'px';
+    if('IntersectionObserver' in window){
+      var io=new IntersectionObserver(function(es){
+        var r=es[0].intersectionRect;io.disconnect();
+        if(r&&r.height>200){
+          lb.style.top=(window.pageYOffset+r.top)+'px';lb.style.height=r.height+'px';
+          document.getElementById('lb-img').style.maxHeight=Math.max(120,r.height-150)+'px';
+        }
+      });
+      io.observe(document.documentElement);
+    }
   }
   lb.classList.add('active');
 }
