@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Spitfire Cup</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Archivo:wght@400;500;600&display=swap');
+    :root{--navy:#0e2a47;--navy-2:#0a1f36;--navy-3:#071829;--sky:#5fb0e6;--cream:#f4f1e8;--steel:#b8c4d0;--line:rgba(159,208,240,.18);--red:#d1232a;--gold:#c9a84c;--silver:#b0bec5;--bronze:#cd7f32}
+    *{margin:0;padding:0;box-sizing:border-box}
+    html,body{width:100%;min-height:100%;overflow-x:hidden;background:var(--navy-3)}
+    body{font-family:'Archivo',sans-serif;color:var(--cream);font-size:12px;padding-bottom:20px}
+    .title-bar{display:flex;align-items:center;justify-content:center;gap:12px;padding:20px 16px 6px}
+    .title-icon{height:40px;width:auto;border-radius:4px;flex:0 0 auto}
+    .title{text-align:center;font-family:'Oswald',sans-serif;font-size:clamp(1.4rem,4vw,2.2rem);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--cream)}
+    .title .accent{color:var(--sky)}
+    .subtitle{text-align:center;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.3em;color:var(--steel);font-size:.8rem;margin-bottom:16px}
+    .year-tabs{display:flex;justify-content:center;gap:4px;padding:0 12px 16px;flex-wrap:wrap}
+    .year-btn{font-family:'Oswald',sans-serif;font-size:.95rem;font-weight:600;padding:8px 16px;border:1px solid var(--line);background:var(--navy-2);color:var(--steel);cursor:pointer;text-transform:uppercase;letter-spacing:.05em;transition:.2s;border-radius:4px}
+    .year-btn:hover{color:var(--cream);border-color:var(--sky);background:rgba(95,176,230,.1)}
+    .year-btn.active{color:var(--navy-3);background:var(--sky);border-color:var(--sky)}
+    .content{max-width:1000px;margin:0 auto;padding:0 12px 30px}
+    .loading{text-align:center;color:var(--gold);background:var(--navy-2);padding:20px;border:1px solid var(--line);border-radius:8px;font-weight:bold;font-size:14px}
+    .venue-banner{text-align:center;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.2em;font-size:.9rem;color:var(--gold);background:var(--navy-2);border:1px solid var(--line);border-radius:6px;padding:10px;margin-bottom:14px}
+    .winners{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+    .win-card{flex:1;min-width:140px;background:linear-gradient(160deg,var(--navy-2),var(--navy-3));border:1px solid var(--line);border-radius:8px;padding:12px 10px;text-align:center;transition:.2s;overflow:hidden}
+    .win-card:hover{border-color:rgba(95,176,230,.4);transform:translateY(-2px)}
+    .win-label{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.12em;font-weight:600;font-size:.7rem;margin-bottom:6px}
+    .win-card.champ-w .win-label{color:var(--gold)}
+    .win-card.ntp-w .win-label{color:#8bc34a}
+    .win-card.ld-w .win-label{color:var(--sky)}
+    .win-card.guest-w .win-label{color:var(--bronze)}
+    .win-photo{width:90px;height:90px;border-radius:50%;object-fit:cover;object-position:top center;border:3px solid var(--line);margin:0 auto 8px;display:block;box-shadow:0 2px 10px rgba(0,0,0,.4);cursor:pointer;transition:.25s}
+    .win-photo:hover{transform:scale(1.1);box-shadow:0 6px 18px rgba(0,0,0,.6)}
+    .win-card.champ-w .win-photo{border-color:var(--gold)}
+    .win-card.ntp-w .win-photo{border-color:#8bc34a}
+    .win-card.ld-w .win-photo{border-color:var(--sky)}
+    .win-card.guest-w .win-photo{border-color:var(--bronze)}
+    .win-medal{font-size:1.4rem;margin-bottom:2px}
+    .win-name{font-family:'Oswald',sans-serif;font-weight:600;font-size:1rem;margin-bottom:2px}
+    .win-score{font-size:.78rem;color:var(--steel)}
+    .sec{margin-bottom:14px}
+    .sec-title{font-family:'Oswald',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.05em;font-size:.95rem;color:var(--sky);padding:8px 12px;background:var(--navy-2);border:1px solid var(--line);border-radius:6px 6px 0 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+    .sec-title:hover{background:rgba(95,176,230,.08)}
+    .sec-title .arrow{transition:.3s;font-size:.8rem}
+    .sec-title .arrow.open{transform:rotate(180deg)}
+    .sec-body{border:1px solid var(--line);border-top:none;border-radius:0 0 6px 6px;overflow:hidden}
+    .sec-body.hidden{display:none}
+    .report-text{padding:12px;font-size:12px;line-height:1.7;color:var(--cream);background:var(--navy-2)}
+    .report-text p{margin-bottom:10px}
+    .report-text p:last-child{margin-bottom:0}
+    .ntp-table{width:100%;border-collapse:collapse;font-size:11px}
+    .ntp-table th{background:var(--navy);color:var(--sky);padding:5px 8px;text-align:left;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:10px}
+    .ntp-table td{padding:5px 8px;border-bottom:1px solid var(--line);color:var(--cream);text-align:left}
+    .ntp-table tr:nth-child(even) td{background:rgba(17,34,64,.4)}
+    table{border-collapse:collapse;width:100%;font-size:11px}
+    th{background:var(--navy);color:var(--sky);padding:5px 6px;text-align:center;font-size:10px;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em}
+    th:first-child{text-align:left;min-width:110px}
+    td{padding:4px 6px;text-align:center;border-bottom:1px solid var(--line);color:var(--cream)}
+    td:first-child{text-align:left}
+    tr:nth-child(even) td{background:rgba(17,34,64,.4)}
+    tr.gold td{background:rgba(201,168,76,.2)!important;color:var(--gold)!important;font-weight:bold}
+    tr.silver td{background:rgba(176,184,200,.12)!important;color:var(--silver)!important;font-weight:bold}
+    tr.bronze td{background:rgba(205,127,50,.15)!important;color:var(--bronze)!important;font-weight:bold}
+    .guest-tag{font-size:9px;color:var(--steel);margin-left:3px}
+    .champ-tag{font-size:11px;margin-left:3px}
+    .dnp{color:rgba(168,216,234,.3)}
+    #lightbox{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,.92);z-index:99999;align-items:center;justify-content:center;flex-direction:column;padding:50px 20px 20px;cursor:pointer}
+    #lightbox.active{display:flex}
+    #lb-img{max-width:95%;max-height:80vh;border-radius:10px;border:3px solid var(--gold);box-shadow:0 12px 40px rgba(0,0,0,.8);object-fit:contain;background:#000;display:block}
+    #lb-name{color:var(--gold);font-family:'Oswald',sans-serif;font-size:1rem;font-weight:600;margin-top:12px;text-align:center;text-transform:uppercase;letter-spacing:.05em;width:100%;line-height:1.6}
+    #lb-name .lb-title{display:block;font-size:.75rem;color:var(--steel);letter-spacing:.2em;font-weight:500}
+    #lb-name .lb-player{display:block;font-size:1.15rem;color:var(--gold)}
+    #lb-close{position:fixed;top:12px;right:16px;color:var(--gold);font-size:32px;cursor:pointer;font-weight:bold;z-index:100000;line-height:1;user-select:none;transition:.2s}
+    #lb-close:hover{color:var(--cream);transform:scale(1.2)}
+    @media(max-width:600px){
+      .title-bar{padding:14px 10px 4px;gap:8px}
+      .title-icon{height:30px}
+      .title{font-size:1.2rem}
+      .year-btn{font-size:.78rem;padding:6px 10px}
+      .winners{gap:6px;flex-wrap:wrap;justify-content:center}
+      .win-card{min-width:min(220px,100%);max-width:260px;flex:0 1 auto;padding:8px 6px}
+      .win-photo{width:90px;height:90px}
+      .win-name{font-size:.88rem}
+      .win-label{font-size:.62rem}
+      .sec-title{font-size:.82rem;padding:6px 10px}
+      th,td{padding:3px 4px;font-size:10px}
+      .ntp-table tr:first-child{display:none}
+      .ntp-table{border-collapse:separate;border-spacing:0}
+      .ntp-table tr{display:block;background:var(--navy-2);border:1px solid var(--line);border-radius:6px;margin-bottom:8px;padding:2px 10px}
+      .ntp-table td{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(159,208,240,.1);background:transparent!important;text-align:right;font-size:12px}
+      .ntp-table td:last-child{border-bottom:none}
+      .ntp-table td::before{content:attr(data-label);font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:10px;color:var(--sky);text-align:left;flex-shrink:0}
+    }
+  </style>
+</head>
+<body>
+
+<div id="lightbox" onclick="closeLB()">
+  <span id="lb-close" onclick="closeLB();event.stopPropagation();">&times;</span>
+  <img id="lb-img" src="" alt="">
+  <div id="lb-name"></div>
+</div>
+
+<div class="title-bar">
+  <img class="title-icon" src="https://static.wixstatic.com/media/1b693f_9b34aa3921a648d4885c75ba3dd350ca~mv2.jpg" alt="Spitfire">
+  <div class="title">Spitfire <span class="accent">Cup</span></div>
+  <img class="title-icon" src="https://static.wixstatic.com/media/1b693f_9b34aa3921a648d4885c75ba3dd350ca~mv2.jpg" alt="Spitfire">
+</div>
+<div class="subtitle">All Years</div>
+<div class="year-tabs" id="tabs"></div>
+<div class="content" id="roh-wrap"></div>
+<div class="content" id="content"><div class="loading">Loading...</div></div>
+
+<script>
+/* ============================================================
+   PHOTOS — replace these placeholder URLs with the real
+   static.wixstatic.com links once uploaded to Wix Media.
+   ============================================================ */
+var PHOTOS={
+  '2023':'https://static.wixstatic.com/media/1b693f_a659a66f862a49ebaa176872e912660b~mv2.jpg',
+  '2024':'https://static.wixstatic.com/media/1b693f_4b7d1fff5cb9461587638c272ff0a47c~mv2.jpg',
+  '2025':'https://static.wixstatic.com/media/1b693f_d4f4c54c5256409ea0413dab9b3b2a77~mv2.jpeg',
+  '2026':'https://static.wixstatic.com/media/1b693f_7f5a13fd9f5d4d6b901af5d0519dadee~mv2.jpg',
+  '2022':'https://static.wixstatic.com/media/1b693f_cd42ef8bbe934f88a1faaa26c71d8105~mv2.jpg',
+  '2021':'https://static.wixstatic.com/media/1b693f_27ccac6832254caebecb4abc4891bd39~mv2.jpg'
+};
+
+/* ============================================================
+   CUP DATA — add a new year block here each September/October
+   once the Spitfire Cup has been played. Results rows:
+   [pos, name, guest(bool), hc, score, f9, b9, b6]
+   Use null for any value not recorded that year.
+   ============================================================ */
+var CUP_DATA={
+  '2026':{
+    date:'3rd October 2026',
+    champion:{name:'Michael Hampson',score:39},
+    bestGuest:{name:'Jeff Wybourn',score:35,photo:'https://static.wixstatic.com/media/1b693f_be6472d30b4042c9bc243df1212679ce~mv2.jpg'},
+    report:[
+      'The Spitfire Cup this year was played on 3rd October 2026.',
+      'There were seven guests playing and 13 Spitfires, making 20 in total.',
+      'We played off course handicaps, and off the 61 tees.',
+      'The course was in great shape, the grass had returned after a long summer drought, and the greens were in fantastic condition after our recent club championships.',
+      'This year\u2019s organiser Gordon Herriot asked for sponsors of nearest the pins and longest drive holes, which were the 6th, 8th, 11th, 12th, 16th, 17th and 18th for on-course prizes. We also ran a sweepstake on the total number of blobs recorded from all 20 players.',
+      'Well done to Doug Carr for guessing the correct number of 42 blobs \u2014 he received the collected \u00a360 \u2014 they do say money goes to money!',
+      'Congratulations to Michael Hampson for becoming the Spitfire Cup Champion 2026, with a fantastic 39 points playing off 7.',
+      'Mick is shown with the Spitfire Cup, a Gold Medal and a ceremonial Spitfire plate.',
+      'Congratulations also to the Best Guest Winner Jeff Wybourn, shown with his prizes of a sleeve of balls and a new umbrella.'
+    ],
+    onDay:[
+      {pin:'NP 6',prize:'2 x sleeves of balls',sponsor:'Glyn Limpenny',winner:'Michael Hampson'},
+      {pin:'NP 8',prize:'Panatone Cake in a tin & a sleeve of balls',sponsor:'Neil Sumarno',winner:'Alan Jepson'},
+      {pin:'NP-2 11',prize:'box of 12 Titleist Trufeel balls',sponsor:'Jeff Wybourn',winner:'Dan Conneely'},
+      {pin:'NP 12',prize:'Bottle Prosecco & Chocolates',sponsor:'Ian Johnson',winner:'Michael Hampson'},
+      {pin:'NP 16',prize:'3 x sleeves of balls',sponsor:'Christine Burford',winner:'Dan Conneely'},
+      {pin:'LD 17',prize:'bottle of Gary Barlow Malbec',sponsor:'Antony Jose',winner:'Dan Conneely'},
+      {pin:'NP-2 18',prize:'3 x leather gloves & a sleeve of balls',sponsor:'Toby Frampton',winner:'Glyn Limpenny'},
+      {pin:'Blob Prediction',prize:'\u00a360 pot',sponsor:'N/A \u2014 all paid \u00a33',winner:'Doug Carr (42)'}
+    ],
+    results:[
+      [1,'Michael Hampson',false,null,39,null,19,null],
+      [2,'Doug Carr',false,null,37,null,20,null],
+      [3,'Ian Johnson',false,null,37,null,16,null],
+      [4,'Antony Jose',false,null,36,null,20,null],
+      [5,'Steve Tomlinson',false,null,36,null,19,null],
+      [6,'Toby Frampton',false,null,36,null,15,null],
+      [7,'Jeff Wybourn',true,null,35,null,18,null],
+      [8,'Dan Conneely',true,null,35,null,16,null],
+      [9,'Alan Goddard',false,null,34,null,null,null],
+      [10,'Steve Conneely',true,null,34,null,null,null],
+      [11,'Martin Gardiner',true,null,32,null,19,null],
+      [12,'Gordon Herriot',false,null,32,null,16,null],
+      [13,'Martyn Heath',false,null,32,null,15,null],
+      [14,'Jack Hampson',true,null,32,null,13,null],
+      [15,'Glyn Limpenny',false,null,31,null,18,null],
+      [16,'Neil Sumarno',false,null,31,null,16,null],
+      [17,'Alan Jepson',true,null,31,null,null,null],
+      [18,'David Burchett',false,null,30,null,null,null],
+      [19,'Greg Jackson',false,null,28,null,null,null],
+      [20,'Nick Bolton',true,null,27,null,null,null]
+    ]
+  },
+  '2025':{
+    date:'4th October 2025',
+    champion:{name:'Gordon Herriot',score:33,note:'Won on countback \u2014 back nine 17 vs Toby Frampton\u2019s 15'},
+    report:[
+      'The Spitfire Cup this year was played on 4th October 2025.',
+      'There were four guests playing including our Club Captain Steve Tingey, and 13 Spitfires, making 17 in total.',
+      'We played off course handicaps, and off the 64 tees. Some players also entered the club medal.',
+      'The course was in great shape, winter rules were in effect, and we played against gusty winds which prevailed from the end of Storm Amy \u2014 but no rain.',
+      'This year\u2019s organiser Paul Gibbons asked for sponsors of nearest the pins and longest drive holes, which were: 6th, 8th, 12th, 16th, 17th and 18th for on-course prizes.',
+      'Congratulations to Gordon Herriot for becoming the Spitfire Cup Champion 2025, on count-back on the back nine holes!!',
+      'Gordon is seen receiving the trophy from last year\u2019s champion Paul Gibbons.'
+    ],
+    onDay:[
+      {pin:'NP 6',prize:'Sleeve of balls & bottle of wine',sponsor:'Toby Frampton',winner:'Neil Sumarno'},
+      {pin:'NP 8',prize:'Sleeve of balls & bottle of wine',sponsor:'Martyn Heath',winner:'Steve Tingey'},
+      {pin:'NP 12',prize:'Sleeve of balls',sponsor:'Steve Tomlinson',winner:'Gordon Herriot'},
+      {pin:'NP 16',prize:'Chocolates & Beers',sponsor:'Ian Johnson',winner:'N/A'},
+      {pin:'LD 17',prize:'Sleeve of Balls & Golf Towel',sponsor:'Greg Jackson',winner:'Greg Jackson'},
+      {pin:'NP-2 18',prize:'Box Callaway Balls',sponsor:'Steve Tingey',winner:'Greg Jackson'}
+    ],
+    results:[
+      [1,'Steve Tingey',true,6,35,16,19,null],
+      [2,'Gordon Herriot',false,19,33,16,17,null],
+      [3,'Toby Frampton',false,21,33,18,15,null],
+      [4,'Roger Farrington',false,12,32,15,17,null],
+      [5,'Mike Penrose',false,23,31,12,19,null],
+      [6,'Ian Johnson',false,20,31,16,15,null],
+      [7,'Greg Jackson',false,22,30,14,16,null],
+      [8,'Cyril Noone',true,18,30,null,null,null],
+      [9,'Antony Jose',false,28,27,null,null,null],
+      [10,'Martyn Heath',false,15,26,13,13,8],
+      [11,'Neil Sumarno',false,27,26,13,13,7],
+      [12,'Steve Tomlinson',true,20,26,15,11,null],
+      [13,'Doug Carr',false,14,25,12,13,null],
+      [14,'Paul Gibbons',false,13,24,10,14,10],
+      [15,'Keith Vaughan-Williams',true,18,24,11,13,8],
+      [16,'Denis Filby',false,35,23,13,10,8],
+      [17,'Alan Goddard',false,38,19,11,8,null]
+    ]
+  },
+  '2024':{
+    date:'14th September 2024',
+    champion:{name:'Paul Gibbons',score:38,note:'Won on countback \u2014 back nine 23 vs Ian Rutland\u2019s 22'},
+    report:[
+      'The Spitfire Cup is always played at the end of the season after the league has completed.',
+      'We invite guests to play for the Best Guest prize, and all Spitfires compete for the Spitfire Cup, playing off our club handicaps.',
+      'This year we had three guests \u2014 Ian Rutland, Steve Tomlinson and Chris Cumine.',
+      'The Spitfire Cup was held in the afternoon of 14th September 2024, one week after the Club Championships.',
+      'The greens were still running fast, and the ball ran longer than normal on the fairway due to the dry conditions.',
+      'This year, the draw included 15 players \u2014 we had 1 x 3-ball and 3 x 4-balls.',
+      'Paul organised a nearest the pin on the 8th hole, and a nearest the Pin in 2 on the 18th hole for on-course prizes.',
+      'Both Nearest the Pins were won by two of the Guests: Nearest the pin on the 8th was won by Steve Tomlinson, and Nearest the Pin in 2 on the 18th was won by Ian Rutland.',
+      'The top three scores on the day were: Winner \u2014 Paul Gibbons 38 points (17 on back 9); Runner Up \u2014 Ian Rutland 38 points (16 on back 9); 3rd Place \u2014 Steve Tomlinson 37 points.',
+      'Congratulations to Paul Gibbons who becomes the 2024 Spitfire Cup Champion!',
+      'Paul Gibbons receiving the Spitfire Cup from last year\u2019s winner Paul Burford.'
+    ],
+    onDay:[
+      {pin:'NP 8',prize:null,sponsor:null,winner:'Steve Tomlinson'},
+      {pin:'NP in 2 on 18',prize:null,sponsor:null,winner:'Ian Rutland'}
+    ],
+    results:[
+      [1,'Paul Gibbons',false,14,38,15,23,17],
+      [2,'Ian Rutland',true,12,38,16,22,16],
+      [3,'Steve Tomlinson',true,17,37,18,19,null],
+      [4,'Roger Farrington',false,12,35,18,17,null],
+      [5,'Toby Frampton',false,21,34,15,18,null],
+      [6,'Ian Johnson',false,21,33,14,19,null],
+      [7,'Paul Burford',false,17,32,15,17,null],
+      [8,'Mike Penrose',false,23,32,17,15,null],
+      [9,'Doug Carr',false,13,30,12,18,null],
+      [10,'Alan Goddard',false,33,30,16,14,null],
+      [11,'Antony Jose',false,28,26,13,13,null],
+      [12,'Martyn Heath',false,10,26,15,11,null],
+      [13,'Michael Hampson',false,6,24,13,11,null],
+      [14,'Andy Hough',false,20,19,6,13,null],
+      [15,'Chris Cumine',true,28,16,5,11,null]
+    ]
+  },
+  '2023':{
+    date:'16th September 2023',
+    champion:{name:'Paul Burford',score:38,note:'Clear win \u2014 no countback required'},
+    report:[
+      'The Spitfire Cup is played at the end of the season after the league has completed.',
+      'We usually invite guests to play for the Best Guest prize, and all Spitfires compete for the Spitfire Cup, playing off our club handicaps.',
+      'This year we had three guests \u2014 Ian Rutland, Steve Tomlinson and Alan Jepson.',
+      'The Spitfire Cup was held in the afternoon of 16th September 2023 in great sunny and warm conditions, one week after the club Championships.',
+      'The greens were still running fast, and the ball ran longer than normal on the fairway due to the dry conditions.',
+      'This year, the current Spitfire Cup Champion Andy Hough made the draw for 17 players. We had 3 x 3-balls, and 2 x 4-balls.',
+      'Andy organised a nearest the pin on the 8th hole, and a longest drive on the 17th hole for on-course prizes.',
+      'A great defence of the Spitfire Cup by Andy Hough, who scored 36 points \u2014 this would have been enough to win it on last year\u2019s scores.',
+      'The top three scores on the day were: Winner \u2014 Paul Burford 38 points; Runner Up \u2014 Martyn Heath 37 points; 3rd Place \u2014 Andy Hough 36 points.',
+      'Nearest the pin on the 8th was won by Paul Burford. Longest drive on the 17th was won by Ian Rutland. Steve Tomlinson was the best Guest on the day.',
+      'Congratulations to Paul Burford who becomes the 2023 Spitfire Cup Champion!',
+      'Paul receiving the Spitfire Cup from last year\u2019s winner Andy Hough.'
+    ],
+    onDay:[
+      {pin:'NP 8',prize:null,sponsor:null,winner:'Paul Burford'},
+      {pin:'LD 17',prize:null,sponsor:null,winner:'Ian Rutland'},
+      {pin:'Best Guest',prize:null,sponsor:null,winner:'Steve Tomlinson'}
+    ],
+    results:[
+      [1,'Paul Burford',false,null,38,null,null,null],
+      [2,'Martyn Heath',false,null,37,null,null,null],
+      [3,'Andy Hough',false,null,36,null,null,null],
+      [4,'Greg Jackson',false,null,34,null,16,13],
+      [5,'Roger Farrington',false,null,34,null,16,11],
+      [6,'Toby Frampton',false,null,34,null,14,null],
+      [7,'Steve Tomlinson',true,null,31,null,null,null],
+      [8,'Gordon Herriot',false,null,30,null,16,null],
+      [9,'Ian Rutland',true,null,30,null,15,null],
+      [10,'Steve Burford',false,null,30,null,14,null],
+      [11,'Denis Filby',false,null,29,null,16,null],
+      [12,'Antony Jose',false,null,27,null,15,null],
+      [13,'Mike Penrose',false,null,27,null,12,null],
+      [14,'Geoff Hasselby',false,null,26,null,16,null],
+      [15,'Alan Jepson',true,null,26,null,14,null],
+      [16,'Nick Pearcey',false,null,23,null,15,null],
+      [17,'Alan Goddard',false,null,23,null,13,null]
+    ]
+  },
+  '2022':{
+    date:'17th September 2022',
+    champion:{name:'Andy Hough',score:33},
+    extraWinners:[
+      {label:'Nearest the Pin on 6th',name:'Martyn Heath',cls:'ntp-w',photo:'https://static.wixstatic.com/media/1b693f_efc97ab523c7456bbfb3b20117add7cf~mv2.jpg'},
+      {label:'Longest Drive on 11th',name:'Michael Hampson',cls:'ld-w',photo:'https://static.wixstatic.com/media/1b693f_bf7aa4f5f7554ed68fced12597640582~mv2.jpg'},
+      {label:'Nearest the Pin in 2 on 18th',name:'Cyril Noone',cls:'ntp-w',photo:'https://static.wixstatic.com/media/1b693f_8a6ad8c50a8d4bd9a5009b94bba6ebb7~mv2.jpg'}
+    ],
+    report:[
+      'The Spitfire Cup is played at the end of the season after the league has completed.',
+      'We usually invite guests to play for the Best Guest prize, and all Spitfires compete for the Spitfire Cup, playing off our club handicaps. This year we had just one guest \u2014 Malcolm Campbell.',
+      'The Spitfire Cup was held in the afternoon of 17th September in very good conditions, one week after the club Championships.',
+      'This year, we had the Final of the Summer Knockouts played on the same day, and 14 Spitfires played the course in randomly drawn groups, after an attempt at a draw was made by Gordon, which was initially contested by several members, then a re-draw was made again by Gordon. This was also abandoned, as there were several cards left over after the draw was completed! A final draw was made by Andy (Fore Right/Resident Drawmeister), who once again showed his skills by producing the most difficult of explanations for a simple draw process!',
+      'This year\u2019s Spitfire Cup organiser Greg Jackson introduced a Nearest the Pin on the 6th hole, a Longest Drive on the 11th hole, and a Nearest the Pin in Two on the 18th hole as extra on-course prizes.',
+      'The Final of the Summer Singles Knockout was played between Greg Jackson and Ian Johnson, and the winner was Ian Johnson with a 6&5 win \u2014 congratulations to Ian, whose photo is on the Knockout page.',
+      'Nearest the pin on the 6th was won by Martyn Heath. Longest drive on the 11th was won by Mick Hampson. Nearest the pin in two on the 18th was won by Cyril Noone.',
+      'The top three scores on the day were: Winner \u2014 Andy Hough 33 points; Runner Up \u2014 Martyn Heath 32 points (B9 16); 3rd Place \u2014 Gordon Herriot 32 points (B9 13).',
+      'Congratulations to Andy Hough who becomes the 2022 Spitfire Cup Champion!'
+    ],
+    onDay:[
+      {pin:'NP 6',prize:null,sponsor:null,winner:'Martyn Heath'},
+      {pin:'LD 11',prize:null,sponsor:null,winner:'Michael Hampson'},
+      {pin:'NP-2 18',prize:null,sponsor:null,winner:'Cyril Noone'}
+    ],
+    results:[
+      [1,'Andy Hough',false,null,33,null,15,null],
+      [2,'Martyn Heath',false,null,32,null,16,null],
+      [3,'Gordon Herriot',false,null,32,null,13,null],
+      [4,'Cyril Noone',false,null,31,null,16,null],
+      [5,'Ian Johnson',false,null,30,null,15,null],
+      [6,'Michael Hampson',false,null,30,null,13,null],
+      [7,'Antony Jose',false,null,25,null,15,null],
+      [8,'Paul Burford',false,null,25,null,13,10],
+      [9,'Alan Goddard',false,null,25,null,13,7],
+      [10,'Mike Penrose',false,null,23,null,13,null],
+      [11,'Alan Read',false,null,23,null,12,null],
+      [12,'Malcolm Campbell',true,null,20,null,13,null],
+      [13,'Greg Jackson',false,null,19,null,10,null],
+      [14,'Stephen Burford',false,null,19,null,7,null]
+    ]
+  },
+  '2021':{
+    date:'18th September 2021',
+    champion:{name:'Greg Jackson',score:40},
+    report:[
+      'The Spitfire Cup is generally played at the end of the season after the league has completed.',
+      'We usually invite guests to play for the Best Guest prize, and all Spitfires compete for the Spitfire Cup, playing off our club handicaps. However, this year we did not have any guests.',
+      'The Spitfire Cup was held on a sunny afternoon (18th September) in perfect conditions, one week after the club Championships.',
+      '16 Spitfires braved the tough course in randomly drawn groups of 4. A draw ably managed by the drawmeister (Andy Hough), who only had to explain the rules of the draw 5 times to make it understood. Fortunately it was one of his more simple sets of rules, as for the first time in Spitfire history the concept of the ‘Yellow Ball’ (or in this case fluorescent green) was introduced as an added team competition, in addition to the usual nearest the pin and longest drive challenges.',
+      'A Stableford competition with handicaps (95% from playing handicaps) ranging from 5 to 29, there was an equally wide range of shots and exclamations (and some laughter) to be heard around the course for the following four and a bit hours.',
+      'Yellow (Green) Ball Competition: much discussion was held in the clubhouse as to order of responsibility, with many considering the 17th and 18th key holes — little did they understand or know!',
+      'An early comment by one unnamed player that ‘I am not putting out with the green ball because it has not got a line on it’ never came to be challenged, as the same player managed to despatch the green ball into the deep rough with his first shot of the day on the first hole, bringing his team’s involvement in the competition to the earliest possible close. The next team managed to double their involvement with two shots before their own exit. The last group fared better, managing at least three completed holes each, taking over 80 shots with the same ball, and were only slightly disappointed to see the yellow ball disappear towards Downe at the 15th hole when ‘using an iron for safety’.',
+      'With a very credible score of 31 Stableford points, and retention and return of the same yellow/green ball they started with, the winning team was Team 1: Paul Burford, Malcolm Campbell, Geoff Hasselby and Michael Hampson — well done, a very good team effort.',
+      'Nearest the pin on the 6th was won by Paul Gibbons. Nearest the pin on the 18th (had to be in play but not necessarily on the green) was won by Greg Jackson. Longest drive on the 15th was won by Martyn Heath. Longest drive on the 7th was won by Michael Hampson.',
+      'The top three scores on the day were: Winner — Greg Jackson 40 points; Runner Up — Paul Burford 37 points (B9 22); 3rd Place — Antony Jose 37 points (B9 17).',
+      'Congratulations to Greg Jackson who becomes the 2021 Spitfire Cup Champion — presented by last year’s champion, Toby.'
+    ],
+    onDay:[
+      {pin:'NP 6',prize:null,sponsor:null,winner:'Paul Gibbons'},
+      {pin:'NP 18',prize:null,sponsor:null,winner:'Greg Jackson'},
+      {pin:'LD 15',prize:null,sponsor:null,winner:'Martyn Heath'},
+      {pin:'LD 7',prize:null,sponsor:null,winner:'Michael Hampson'}
+    ],
+    results:[
+      [1,'Greg Jackson',false,null,40,null,null,null],
+      [2,'Paul Burford',false,null,37,null,null,null],
+      [3,'Antony Jose',false,null,37,null,null,null],
+      [4,'Martyn Heath',false,null,35,null,null,null],
+      [4,'Roger Farrington',false,null,35,null,null,null],
+      [6,'Gordon Herriot',false,null,34,null,null,null],
+      [7,'Geoff Hasselby',false,null,33,null,null,null],
+      [8,'Paul Gibbons',false,null,32,null,null,null],
+      [8,'Toby Frampton',false,null,32,null,null,null],
+      [10,'Andy Hough',false,null,28,null,null,null],
+      [11,'Cyril Noone',false,null,27,null,null,null],
+      [11,'Michael Hampson',false,null,27,null,null,null],
+      [13,'Malcolm Campbell',false,null,22,null,null,null],
+      [14,'Alan Read',false,null,21,null,null,null],
+      [14,'Mike Penrose',false,null,21,null,null,null],
+      [16,'Alan Goddard',false,null,20,null,null,null]
+    ]
+  }
+};
+
+var YEARS=Object.keys(CUP_DATA).sort(function(a,b){return b-a;});
+
+/* ============================================================
+   ROLL OF HONOUR — full champions list, read from the trophy's
+   engraved plaques (2003-2022) plus confirmed results (2023-2026).
+   Double-check 2020 (competitions were widely disrupted that
+   year) before publishing.
+   ============================================================ */
+var ROLL_OF_HONOUR=[
+  {year:2026,name:'Michael Hampson'},
+  {year:2025,name:'Gordon Herriot'},
+  {year:2024,name:'Paul Gibbons'},
+  {year:2023,name:'Paul Burford'},
+  {year:2022,name:'Andy Hough'},
+  {year:2021,name:'Greg Jackson'},
+  {year:2020,name:'Toby Frampton'},
+  {year:2019,name:'Paul Gibbons'},
+  {year:2018,name:'Doug Carr'},
+  {year:2017,name:'Roger Farrington'},
+  {year:2016,name:'Paul Burford'},
+  {year:2015,name:'Roger Farrington'},
+  {year:2014,name:'Paul Gibbons'},
+  {year:2013,name:'Glyn Limpenny'},
+  {year:2012,name:'Glyn Limpenny'},
+  {year:2011,name:'Ian Massey'},
+  {year:2010,name:'Craig Sutherland'},
+  {year:2009,name:'Craig Sutherland'},
+  {year:2008,name:'Andy Hough'},
+  {year:2007,name:'Geoff Hasselby'},
+  {year:2006,name:'Gordon Herriot'},
+  {year:2005,name:'Mike Penrose'},
+  {year:2004,name:'Gordon Herriot'},
+  {year:2003,name:'Derek Hillier'}
+];
+
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function jsStr(s){return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"').replace(/\n/g,' ').replace(/\r/g,' ');}
+function fmt(v){return (v===null||v===undefined||v==='')?'-':String(v);}
+
+function photoHtml(src,name,cls){
+  return '<img class="win-photo '+esc(cls)+'" src="'+esc(src)+'" alt="'+esc(name)+'" onclick="openLB(\''+jsStr(src)+'\',\''+jsStr(name)+'\')">';
+}
+function section(id,title,body,open){
+  return'<div class="sec"><div class="sec-title" onclick="toggle(\''+id+'\')">'+title+'<span class="arrow '+(open?'open':'')+'" id="arr-'+id+'">\u25bc</span></div><div class="sec-body '+(open?'':'hidden')+'" id="'+id+'">'+body+'</div></div>';
+}
+function toggle(id){var el=document.getElementById(id),arr=document.getElementById('arr-'+id);if(!el||!arr)return;el.classList.toggle('hidden');arr.classList.toggle('open');}
+function openLB(src,name){
+  document.getElementById('lb-img').src=src;
+  document.getElementById('lb-img').alt=name||'';
+  var parts=(name||'').split(' - ');
+  var label=document.getElementById('lb-name');
+  if(parts.length>=2){label.innerHTML='<span class="lb-title">'+esc(parts[0])+'</span><span class="lb-player">'+esc(parts.slice(1).join(' - '))+'</span>';}
+  else{label.innerHTML='<span class="lb-player">'+esc(name||'')+'</span>';}
+  document.getElementById('lightbox').classList.add('active');
+}
+function closeLB(){document.getElementById('lightbox').classList.remove('active');document.getElementById('lb-img').src='';}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLB();});
+
+function makeReport(year){
+  var d=CUP_DATA[year];
+  var s='<div class="report-text">';
+  d.report.forEach(function(p){s+='<p>'+esc(p)+'</p>';});
+  s+='</div>';
+  return s;
+}
+
+function makeResults(year){
+  var d=CUP_DATA[year];
+  var s='<div style="overflow-x:auto"><table><tr><th>Player</th><th>Pos</th><th>HC</th><th>Score</th><th>F9</th><th>B9</th><th>B6</th></tr>';
+  d.results.forEach(function(r){
+    var pos=r[0],name=r[1],guest=r[2],hc=r[3],score=r[4],f9=r[5],b9=r[6],b6=r[7];
+    var cls=pos===1?'gold':pos===2?'silver':pos===3?'bronze':'';
+    var isChamp=(name===d.champion.name);
+    var guestTag=guest?'<span class="guest-tag">(G)</span>':'';
+    var champTag=isChamp?'<span class="champ-tag" title="Spitfire Cup Champion">\ud83c\udfc6</span>':'';
+    s+='<tr class="'+cls+'"><td>'+esc(name)+guestTag+champTag+'</td><td><b>'+pos+'</b></td><td>'+fmt(hc)+'</td><td><b>'+fmt(score)+'</b></td><td>'+fmt(f9)+'</td><td>'+fmt(b9)+'</td><td>'+fmt(b6)+'</td></tr>';
+  });
+  return s+'</table></div><div style="padding:6px 10px;font-size:10px;color:var(--steel);background:var(--navy-2)">\ud83c\udfc6 = Spitfire Cup Champion (best-placed Spitfires member \u2014 guests play for Best Guest, not the Cup). (G) = Guest</div>';
+}
+
+function makeOnDay(year){
+  var items=CUP_DATA[year].onDay;
+  if(!items||!items.length)return'<p style="padding:10px;color:var(--steel)">No on-course prize data recorded</p>';
+  var hasPrize=items.some(function(r){return r.prize;});
+  var hasSponsor=items.some(function(r){return r.sponsor;});
+  var s='<table class="ntp-table"><tr><th>Pin</th>'+(hasPrize?'<th>Prize</th>':'')+(hasSponsor?'<th>Sponsor</th>':'')+'<th>Winner</th></tr>';
+  items.forEach(function(r){
+    s+='<tr><td data-label="Pin">'+esc(r.pin)+'</td>'+(hasPrize?'<td data-label="Prize">'+esc(r.prize||'-')+'</td>':'')+(hasSponsor?'<td data-label="Sponsor">'+esc(r.sponsor||'-')+'</td>':'')+'<td data-label="Winner">'+esc(r.winner)+'</td></tr>';
+  });
+  return s+'</table>';
+}
+
+function renderYear(year){
+  var btns=document.querySelectorAll('.year-btn');
+  for(var i=0;i<btns.length;i++)btns[i].classList.toggle('active',btns[i].dataset.year==year);
+  var d=CUP_DATA[year];
+  var photo=PHOTOS[year];
+  var s='';
+
+  s+='<div class="venue-banner">\ud83c\udfcc\ufe0f Spitfire Cup<br><span style="font-size:.8em;opacity:.85;letter-spacing:.15em">'+esc(d.date)+'</span></div>';
+
+  s+='<div class="winners">';
+  s+='<div class="win-card champ-w"><div class="win-label">Spitfire Cup Champion</div>';
+  if(photo)s+=photoHtml(photo,'Spitfire Cup '+year+' - '+d.champion.name,'');
+  else s+='<div class="win-medal">\ud83c\udfc6</div>';
+  s+='<div class="win-name">'+esc(d.champion.name)+'</div><div class="win-score">'+esc(d.champion.score)+' pts</div>';
+  s+='</div>';
+  if(d.bestGuest){
+    s+='<div class="win-card guest-w"><div class="win-label">Best Guest</div>';
+    if(d.bestGuest.photo)s+=photoHtml(d.bestGuest.photo,'Best Guest '+year+' - '+d.bestGuest.name,'');
+    else s+='<div class="win-medal">\ud83e\udd48</div>';
+    s+='<div class="win-name">'+esc(d.bestGuest.name)+'</div><div class="win-score">'+esc(d.bestGuest.score)+' pts</div>';
+    s+='</div>';
+  }
+  if(d.extraWinners&&d.extraWinners.length){
+    d.extraWinners.forEach(function(w){
+      s+='<div class="win-card '+esc(w.cls||'ntp-w')+'"><div class="win-label">'+esc(w.label)+'</div>';
+      if(w.photo)s+=photoHtml(w.photo,w.label+' '+year+' - '+w.name,'');
+      else s+='<div class="win-medal">🏅</div>';
+      s+='<div class="win-name">'+esc(w.name)+'</div></div>';
+    });
+  }
+  s+='</div>';
+
+  if(d.champion.note){
+    s+='<div class="venue-banner" style="color:var(--sky);font-size:.75rem;letter-spacing:.1em;margin-top:-8px">'+esc(d.champion.note)+'</div>';
+  }
+
+  s+=section('report-'+year,'\ud83d\udcc4 Report',makeReport(year),false);
+  s+=section('onday-'+year,'\ud83d\udccd On-Course Winners',makeOnDay(year),false);
+  s+=section('results-'+year,'\ud83c\udfc6 Full Results',makeResults(year),false);
+
+  document.getElementById('content').innerHTML=s;
+}
+
+function makeRollOfHonour(){
+  var counts={};
+  ROLL_OF_HONOUR.forEach(function(r){counts[r.name]=(counts[r.name]||0)+1;});
+  var s='<div style="max-width:340px;margin:0 auto;overflow-x:auto"><table><tr><th>Year</th><th>Champion</th></tr>';
+  ROLL_OF_HONOUR.forEach(function(r){
+    var n=counts[r.name];
+    var badge=n>1?' <span class="guest-tag" style="color:var(--gold)">\u00d7'+n+'</span>':'';
+    s+='<tr><td style="text-align:center"><b>'+r.year+'</b></td><td style="text-align:center">'+esc(r.name)+badge+'</td></tr>';
+  });
+  s+='</table></div><div style="padding:6px 10px;font-size:10px;color:var(--steel);background:var(--navy-2);text-align:center">\u00d7N = number of Spitfire Cup wins</div>';
+  return s;
+}
+document.getElementById('roh-wrap').innerHTML=section('roh','\ud83c\udfc6 Roll of Honour \u2014 All Champions',makeRollOfHonour(),false);
+
+var tabs='';
+YEARS.forEach(function(y){
+  tabs+='<button class="year-btn" data-year="'+esc(y)+'" onclick="renderYear(\''+esc(y)+'\')">'+esc(y)+'</button>';
+});
+document.getElementById('tabs').innerHTML=tabs;
+
+if(YEARS.length){
+  var hash=window.location.hash.replace('#','');
+  var params=new URLSearchParams(window.location.search);
+  var yearParam=params.get('year')||'';
+  var startYear=(hash&&CUP_DATA[hash])?hash:(yearParam&&CUP_DATA[yearParam])?yearParam:YEARS[0];
+  renderYear(startYear);
+  try{window.parent.postMessage({type:'iframeReady'},'*');}catch(e){}
+}
+
+window.addEventListener('message',function(e){
+  if(e.data&&e.data.type==='setYear'&&e.data.year&&CUP_DATA[e.data.year])renderYear(e.data.year);
+});
+
+document.addEventListener('click',function(e){
+  var a=e.target.closest('a[href]');if(!a)return;
+  var url=a.getAttribute('href');if(!url||url==='#')return;
+  e.preventDefault();
+  if(a.getAttribute('target')==='_blank'){window.open(url,'_blank');return;}
+  try{window.parent.postMessage({type:'navigate',url:url},'*');}catch(err){}
+});
+</script>
+</body>
+</html>
