@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Spitfires League</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Archivo:wght@400;500;600&display=swap');
+    :root{--navy:#0e2a47;--navy-2:#0a1f36;--navy-3:#071829;--sky:#5fb0e6;--cream:#f4f1e8;--steel:#b8c4d0;--line:rgba(159,208,240,.18);--red:#d1232a;--gold:#c9a84c;--silver:#b0bec5;--bronze:#cd7f32}
+    *{margin:0;padding:0;box-sizing:border-box}
+    html,body{width:100%;min-height:100%;overflow-x:hidden;background:var(--navy-3)}
+    body{font-family:'Archivo',sans-serif;color:var(--cream);font-size:12px;padding-bottom:20px}
+    .title-bar{display:flex;align-items:center;justify-content:center;gap:12px;padding:20px 16px 6px}
+    .title-icon{height:40px;width:auto;border-radius:4px;flex:0 0 auto}
+    .title{text-align:center;font-family:'Oswald',sans-serif;font-size:clamp(1.4rem,4vw,2.2rem);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--cream)}
+    .title .accent{color:var(--sky)}
+    .subtitle{text-align:center;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.3em;color:var(--steel);font-size:.8rem;margin-bottom:16px}
+    .year-tabs{display:flex;justify-content:center;gap:4px;padding:0 12px 16px;flex-wrap:wrap}
+    .year-btn{font-family:'Oswald',sans-serif;font-size:.95rem;font-weight:600;padding:8px 16px;border:1px solid var(--line);background:var(--navy-2);color:var(--steel);cursor:pointer;text-transform:uppercase;letter-spacing:.05em;transition:.2s;border-radius:4px}
+    .year-btn:hover{color:var(--cream);border-color:var(--sky);background:rgba(95,176,230,.1)}
+    .year-btn.active{color:var(--navy-3);background:var(--sky);border-color:var(--sky)}
+    .content{max-width:1000px;margin:0 auto;padding:0 12px 30px}
+    .loading{text-align:center;color:var(--gold);background:var(--navy-2);padding:20px;border:1px solid var(--line);border-radius:8px;font-weight:bold;font-size:14px}
+    /* Champion card */
+    .winners{display:flex;justify-content:center;margin-bottom:16px}
+    .win-card{min-width:160px;max-width:260px;background:linear-gradient(160deg,var(--navy-2),var(--navy-3));border:1px solid var(--line);border-radius:8px;padding:14px 10px;text-align:center;transition:.2s}
+    .win-card:hover{border-color:rgba(95,176,230,.4);transform:translateY(-2px)}
+    .win-label{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.12em;font-weight:600;font-size:.72rem;margin-bottom:8px;color:var(--gold)}
+    .win-photo{width:100px;height:100px;border-radius:50%;object-fit:cover;object-position:top center;border:3px solid var(--gold);margin:0 auto 8px;display:block;box-shadow:0 2px 10px rgba(0,0,0,.4);cursor:pointer;transition:.25s}
+    .win-photo:hover{transform:scale(1.1);box-shadow:0 6px 18px rgba(0,0,0,.6)}
+    .win-medal{font-size:1.8rem;margin-bottom:4px}
+    .win-name{font-family:'Oswald',sans-serif;font-weight:600;font-size:1.05rem}
+    /* Sections */
+    .sec{margin-bottom:14px}
+    .sec-title{font-family:'Oswald',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.05em;font-size:.95rem;color:var(--sky);padding:8px 12px;background:var(--navy-2);border:1px solid var(--line);border-radius:6px 6px 0 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+    .sec-title:hover{background:rgba(95,176,230,.08)}
+    .sec-title .arrow{transition:.3s;font-size:.8rem}
+    .sec-title .arrow.open{transform:rotate(180deg)}
+    .sec-body{border:1px solid var(--line);border-top:none;border-radius:0 0 6px 6px;overflow:hidden}
+    .sec-body.hidden{display:none}
+    /* Photo/archive grid (for legacy weekly screenshot images, when supplied) */
+    .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;padding:10px;background:var(--navy-2)}
+    .photo-thumb{position:relative;border-radius:6px;overflow:hidden;cursor:pointer;border:1px solid var(--line);aspect-ratio:1/1;background:var(--navy-3)}
+    .photo-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:.25s}
+    .photo-thumb:hover img{transform:scale(1.08)}
+    .photo-thumb .cap{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,rgba(7,24,41,.9),transparent);color:var(--cream);font-size:9px;padding:10px 6px 4px;line-height:1.3}
+    /* Legacy link list (for old per-week pages, when linking out instead of embedding images) */
+    .link-list{list-style:none;padding:10px;background:var(--navy-2)}
+    .link-list li{border-bottom:1px solid var(--line)}
+    .link-list li:last-child{border-bottom:none}
+    .link-list a{display:block;padding:8px 6px;color:var(--sky);text-decoration:none;font-size:12px}
+    .link-list a:hover{background:rgba(95,176,230,.08);text-decoration:underline}
+    /* Wins table (wired up once historical data source is decided) */
+    table{border-collapse:collapse;width:100%;font-size:11px}
+    th{background:var(--navy);color:var(--sky);padding:5px 6px;text-align:center;font-size:10px;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em}
+    th:first-child{text-align:left;min-width:110px}
+    td{padding:4px 6px;text-align:center;border-bottom:1px solid var(--line);color:var(--cream)}
+    td:first-child{text-align:left}
+    tr:nth-child(even) td{background:rgba(17,34,64,.4)}
+    /* Lightbox (for the archive photo grid, if used) */
+    #lightbox{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,.92);z-index:99999;align-items:center;justify-content:center;flex-direction:column;padding:50px 20px 20px;cursor:pointer}
+    #lightbox.active{display:flex}
+    #lb-img{max-width:95%;max-height:80vh;border-radius:10px;border:3px solid var(--gold);box-shadow:0 12px 40px rgba(0,0,0,.8);object-fit:contain;background:#000;display:block}
+    #lb-name{color:var(--gold);font-family:'Oswald',sans-serif;font-size:1rem;font-weight:600;margin-top:12px;text-align:center;text-transform:uppercase;letter-spacing:.05em;width:100%;line-height:1.6}
+    #lb-close{position:fixed;top:12px;right:16px;color:var(--gold);font-size:32px;cursor:pointer;font-weight:bold;z-index:100000;line-height:1;user-select:none;transition:.2s}
+    #lb-close:hover{color:var(--cream);transform:scale(1.2)}
+    #lb-prev,#lb-next{position:fixed;top:50%;transform:translateY(-50%);color:var(--gold);font-size:42px;cursor:pointer;font-weight:bold;z-index:100000;user-select:none;transition:.2s;padding:10px 16px;line-height:1}
+    #lb-prev:hover,#lb-next:hover{color:var(--cream);transform:translateY(-50%) scale(1.15)}
+    #lb-prev{left:6px}
+    #lb-next{right:6px}
+    #lb-prev.hidden-nav,#lb-next.hidden-nav{display:none}
+    @media(max-width:600px){
+      .title-bar{padding:14px 10px 4px;gap:8px}
+      .title-icon{height:30px}
+      .title{font-size:1.2rem}
+      .year-btn{font-size:.78rem;padding:6px 10px}
+      .sec-title{font-size:.82rem;padding:6px 10px}
+      th,td{padding:3px 4px;font-size:10px}
+      .photo-grid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
+      #lb-prev,#lb-next{font-size:30px;padding:6px 10px}
+    }
+  </style>
+</head>
+<body>
+
+<div id="lightbox" onclick="closeLB()">
+  <span id="lb-close" onclick="closeLB();event.stopPropagation();">&times;</span>
+  <span id="lb-prev" onclick="prevPhoto();event.stopPropagation();">&#10094;</span>
+  <img id="lb-img" src="" alt="">
+  <span id="lb-next" onclick="nextPhoto();event.stopPropagation();">&#10095;</span>
+  <div id="lb-name"></div>
+</div>
+
+<div class="title-bar">
+  <img class="title-icon" src="https://static.wixstatic.com/media/1b693f_9b34aa3921a648d4885c75ba3dd350ca~mv2.jpg" alt="Spitfire">
+  <div class="title">Spitfires <span class="accent">League</span></div>
+  <img class="title-icon" src="https://static.wixstatic.com/media/1b693f_9b34aa3921a648d4885c75ba3dd350ca~mv2.jpg" alt="Spitfire">
+</div>
+<div class="subtitle">All Years</div>
+<div class="year-tabs" id="tabs"></div>
+<div class="content" id="content"></div>
+
+<script>
+/* ==========================================================================
+   YEARS shown as tabs. Add/remove freely - everything below reads from this.
+   ========================================================================== */
+var YEARS=['2026','2025','2024','2023','2022','2021'];
+
+/* End of Year report PDF per year - paste each PDF's link here once created.
+   Works with either a Google Drive /preview link or a direct PDF URL
+   (e.g. a Wix usrfiles.com link) - both are handled automatically below. */
+var EOY_REPORTS={
+  '2026':'https://drive.google.com/file/d/1vY7Ug3Sy7gaTDxqtt6K30CwzXqSJvnzb/preview',
+  '2025':'https://drive.google.com/file/d/16ZAUC6hjuvS1UON7UmKmQQyfphxcn40Y/preview',
+  '2024':'https://drive.google.com/file/d/18nPU_llSTJYCRJ0NH0ibTENkmYUmcD5M/preview',
+  '2023':'https://drive.google.com/file/d/1NIteh0DItHifpJEfaEwNYc0IJ5T2rGeS/preview',
+  '2022':'https://drive.google.com/file/d/15pW62s-flpDMI9DP2BtTcHXbRPIYkO0u/preview',
+  '2021':'https://drive.google.com/file/d/1CGz_wjSZ4pCyagFSo1U0l1Pn0cEvizV7/preview'
+};
+
+/* Order of Merit Champion per year - name + Wix Media photo URL.
+   Leave a year out (or photo blank) and that year just shows no
+   champion card. */
+var OOM_CHAMPIONS={
+  '2021':{name:'Toby Frampton',photo:'https://static.wixstatic.com/media/1b693f_eb5990eb22884a4598f054d84edbf7a3~mv2.png'},
+  '2022':{name:'Michael Hampson',photo:'https://static.wixstatic.com/media/1b693f_43735985ba934d0bbaa8751dd6a83f79~mv2.jpg'},
+  '2023':{name:'Michael Hampson',photo:'https://static.wixstatic.com/media/1b693f_acd6af5ca67d45169f9ec46df95ca830~mv2.jpg'},
+  '2024':{name:'Gordon Herriot',photo:'https://static.wixstatic.com/media/1b693f_66b1a177dd07453dba5760946ebdeeda~mv2.jpg'},
+  '2025':{name:'Roger Farrington',photo:'https://static.wixstatic.com/media/1b693f_b87b1f4b257847cc91277f83f7bdb590~mv2.jpeg'},
+  '2026':{name:'Gordon Herriot',photo:'https://static.wixstatic.com/media/1b693f_c84f59e1b0ed4de8ad2ea88a45243004~mv2.jpg'}
+};
+
+/* Weekly results archive per year - EITHER fill ARCHIVE_LINKS (a simple list
+   of links out to old pages/images) OR ARCHIVE_PHOTOS (a clickable grid with
+   lightbox, like the Awaydays gallery) - use whichever matches what you have.
+   Leave a year's array empty and that section just won't show for that year. */
+var ARCHIVE_LINKS={
+  '2026':[], '2025':[], '2024':[], '2023':[], '2022':[], '2021':[]
+  // Example: '2025':[{label:'Week 1 - Results', url:'https://...'}, {label:'Week 1 - Overall', url:'https://...'}]
+};
+var ARCHIVE_PHOTOS={
+  '2026':[], '2025':[], '2024':[], '2023':[], '2022':[], '2021':[]
+  // Example: '2025':[{src:'https://static.wixstatic.com/media/...', caption:'Week 1 Results'}]
+};
+
+var lbGallery=[],lbIndex=0;
+
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function jsStr(s){return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"').replace(/\n/g,' ').replace(/\r/g,' ');}
+
+function section(id,title,body,open){
+  return'<div class="sec"><div class="sec-title" onclick="toggle(\''+id+'\')">'+title+'<span class="arrow '+(open?'open':'')+'" id="arr-'+id+'">▼</span></div><div class="sec-body '+(open?'':'hidden')+'" id="'+id+'">'+body+'</div></div>';
+}
+function toggle(id){var el=document.getElementById(id),arr=document.getElementById('arr-'+id);if(!el||!arr)return;el.classList.toggle('hidden');arr.classList.toggle('open');}
+
+function reportIframeSrc(url){
+  if(!url)return '';
+  if(url.indexOf('drive.google.com')>-1)return url;
+  return 'https://docs.google.com/viewer?embedded=true&url='+encodeURIComponent(url);
+}
+
+function openGallery(year,idx){
+  lbGallery=ARCHIVE_PHOTOS[year]||[];
+  lbIndex=idx;
+  if(!lbGallery.length)return;
+  var showNav=lbGallery.length>1;
+  document.getElementById('lb-prev').classList.toggle('hidden-nav',!showNav);
+  document.getElementById('lb-next').classList.toggle('hidden-nav',!showNav);
+  var item=lbGallery[lbIndex];
+  showLBImage(item.src,item.caption||'');
+  document.getElementById('lightbox').classList.add('active');
+}
+function nextPhoto(){if(!lbGallery.length)return;lbIndex=(lbIndex+1)%lbGallery.length;var item=lbGallery[lbIndex];showLBImage(item.src,item.caption||'');}
+function prevPhoto(){if(!lbGallery.length)return;lbIndex=(lbIndex-1+lbGallery.length)%lbGallery.length;var item=lbGallery[lbIndex];showLBImage(item.src,item.caption||'');}
+function showLBImage(src,name){
+  document.getElementById('lb-img').src=src;
+  document.getElementById('lb-img').alt=name||'';
+  document.getElementById('lb-name').textContent=name||'';
+}
+function closeLB(){document.getElementById('lightbox').classList.remove('active');document.getElementById('lb-img').src='';lbGallery=[];lbIndex=0;}
+function openSingle(src,name){
+  lbGallery=[{src:src,caption:name}];
+  lbIndex=0;
+  document.getElementById('lb-prev').classList.add('hidden-nav');
+  document.getElementById('lb-next').classList.add('hidden-nav');
+  showLBImage(src,name);
+  document.getElementById('lightbox').classList.add('active');
+}
+document.addEventListener('keydown',function(e){
+  if(!document.getElementById('lightbox').classList.contains('active'))return;
+  if(e.key==='Escape')closeLB();
+  if(e.key==='ArrowRight')nextPhoto();
+  if(e.key==='ArrowLeft')prevPhoto();
+});
+
+function makeArchivePhotos(year){
+  var items=ARCHIVE_PHOTOS[year];
+  var s='<div class="photo-grid">';
+  items.forEach(function(item,i){
+    var cap=item.caption?'<div class="cap">'+esc(item.caption)+'</div>':'';
+    s+='<div class="photo-thumb" onclick="openGallery(\''+esc(year)+'\','+i+')"><img src="'+esc(item.src)+'" alt="'+esc(item.caption||'')+'">'+cap+'</div>';
+  });
+  return s+'</div>';
+}
+function makeArchiveLinks(year){
+  var items=ARCHIVE_LINKS[year];
+  var s='<ul class="link-list">';
+  items.forEach(function(item){
+    s+='<li><a href="'+esc(item.url)+'" target="_blank" rel="noopener">'+esc(item.label)+' ↗</a></li>';
+  });
+  return s+'</ul>';
+}
+
+function renderYear(year){
+  var btns=document.querySelectorAll('.year-btn');
+  for(var i=0;i<btns.length;i++)btns[i].classList.toggle('active',btns[i].dataset.year===year);
+
+  var s='';
+
+  var champ=OOM_CHAMPIONS[year];
+  if(champ){
+    s+='<div class="winners"><div class="win-card"><div class="win-label">Order of Merit Champion</div>';
+    if(champ.photo)s+='<img class="win-photo" src="'+esc(champ.photo)+'" alt="'+esc(champ.name)+'" onclick="openSingle(\''+jsStr(champ.photo)+'\',\''+jsStr(year+' Order of Merit Champion - '+champ.name)+'\')">';
+    else s+='<div class="win-medal">🏆</div>';
+    s+='<div class="win-name">'+esc(champ.name)+'</div></div></div>';
+  }
+
+  if(EOY_REPORTS[year]){
+    var rawUrl=EOY_REPORTS[year];
+    var pdfBody='<div style="padding:8px;background:var(--navy-2)"><iframe src="'+reportIframeSrc(rawUrl)+'" style="width:100%;height:1200px;border:none;border-radius:4px" allowfullscreen></iframe><div style="text-align:center;margin-top:8px"><a href="'+esc(rawUrl)+'" target="_blank" rel="noopener" style="color:var(--sky);font-family:\'Barlow Condensed\',sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:11px;text-decoration:underline">Open Report in New Tab ↗</a></div></div>';
+    s+=section('eoy-'+year,'🏆 End of Year Report',pdfBody,true);
+  }else{
+    s+='<div class="loading" style="margin-bottom:14px">📄 '+esc(year)+' End of Year report coming soon</div>';
+  }
+
+  if(ARCHIVE_PHOTOS[year]&&ARCHIVE_PHOTOS[year].length){
+    s+=section('archive-photos-'+year,'📅 Weekly Results Archive',makeArchivePhotos(year),false);
+  }
+  if(ARCHIVE_LINKS[year]&&ARCHIVE_LINKS[year].length){
+    s+=section('archive-links-'+year,'📅 Weekly Results Archive',makeArchiveLinks(year),false);
+  }
+
+  document.getElementById('content').innerHTML=s;
+}
+
+(function init(){
+  var tabs='';
+  YEARS.forEach(function(y){
+    tabs+='<button class="year-btn" data-year="'+esc(y)+'" onclick="renderYear(\''+esc(y)+'\')">'+esc(y)+'</button>';
+  });
+  document.getElementById('tabs').innerHTML=tabs;
+
+  var hash=window.location.hash.replace('#','');
+  var params=new URLSearchParams(window.location.search);
+  var yearParam=params.get('year')||'';
+  var startYear=(hash&&YEARS.indexOf(hash)>-1)?hash:(yearParam&&YEARS.indexOf(yearParam)>-1)?yearParam:YEARS[0];
+  renderYear(startYear);
+  try{window.parent.postMessage({type:'iframeReady'},'*');}catch(e){}
+})();
+
+window.addEventListener('message',function(e){
+  if(e.data&&e.data.type==='setYear'&&e.data.year&&YEARS.indexOf(e.data.year)>-1)renderYear(e.data.year);
+});
+
+document.addEventListener('click',function(e){
+  var a=e.target.closest('a[href]');if(!a)return;
+  var url=a.getAttribute('href');if(!url||url==='#')return;
+  if(a.getAttribute('target')==='_blank'){e.preventDefault();window.open(url,'_blank');return;}
+  e.preventDefault();
+  try{window.parent.postMessage({type:'navigate',url:url},'*');}catch(err){}
+});
+</script>
+</body>
+</html>
