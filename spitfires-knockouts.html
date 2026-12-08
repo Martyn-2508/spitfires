@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Spitfires Knockouts</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Archivo:wght@400;500;600&display=swap');
+    :root{--navy:#0e2a47;--navy-2:#0a1f36;--navy-3:#071829;--sky:#5fb0e6;--cream:#f4f1e8;--steel:#b8c4d0;--line:rgba(159,208,240,.18);--red:#d1232a;--gold:#c9a84c;--silver:#b0bec5;--bronze:#cd7f32}
+    *{margin:0;padding:0;box-sizing:border-box}
+    html,body{width:100%;min-height:100%;overflow-x:hidden;background:var(--navy-3)}
+    body{font-family:'Archivo',sans-serif;color:var(--cream);font-size:12px;padding-bottom:20px}
+    .title-bar{display:flex;align-items:center;justify-content:center;gap:12px;padding:20px 16px 6px}
+    .title-icon{height:40px;width:auto;border-radius:4px;flex:0 0 auto}
+    .title{text-align:center;font-family:'Oswald',sans-serif;font-size:clamp(1.4rem,4vw,2.2rem);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--cream)}
+    .title .accent{color:var(--sky)}
+    .subtitle{text-align:center;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.3em;color:var(--steel);font-size:.8rem;margin-bottom:16px}
+    .comp-tabs{display:flex;justify-content:center;gap:4px;padding:0 12px 16px;flex-wrap:wrap}
+    .comp-btn{font-family:'Oswald',sans-serif;font-size:.85rem;font-weight:600;padding:8px 14px;border:1px solid var(--line);background:var(--navy-2);color:var(--steel);cursor:pointer;text-transform:uppercase;letter-spacing:.04em;transition:.2s;border-radius:4px}
+    .comp-btn:hover{color:var(--cream);border-color:var(--sky);background:rgba(95,176,230,.1)}
+    .comp-btn.active{color:var(--navy-3);background:var(--sky);border-color:var(--sky)}
+    .content{max-width:1000px;margin:0 auto;padding:0 12px 30px}
+    .loading{text-align:center;color:var(--gold);background:var(--navy-2);padding:20px;border:1px solid var(--line);border-radius:8px;font-weight:bold;font-size:14px}
+    .venue-banner{text-align:center;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.2em;font-size:.9rem;color:var(--gold);background:var(--navy-2);border:1px solid var(--line);border-radius:6px;padding:10px;margin-bottom:14px}
+    .winners{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;justify-content:center}
+    .win-card{flex:1;min-width:160px;max-width:260px;background:linear-gradient(160deg,var(--navy-2),var(--navy-3));border:1px solid var(--line);border-radius:8px;padding:14px 10px;text-align:center;transition:.2s;overflow:hidden}
+    .win-card:hover{border-color:rgba(95,176,230,.4);transform:translateY(-2px)}
+    .win-label{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.12em;font-weight:600;font-size:.72rem;margin-bottom:8px;color:var(--gold)}
+    .win-photo{width:100px;height:100px;border-radius:50%;object-fit:cover;object-position:top center;border:3px solid var(--gold);margin:0 auto 8px;display:block;box-shadow:0 2px 10px rgba(0,0,0,.4);cursor:pointer;transition:.25s}
+    .win-photo:hover{transform:scale(1.1);box-shadow:0 6px 18px rgba(0,0,0,.6)}
+    .win-medal{font-size:1.8rem;margin-bottom:4px}
+    .win-name{font-family:'Oswald',sans-serif;font-weight:600;font-size:1.05rem;margin-bottom:2px}
+    .win-score{font-size:.78rem;color:var(--steel)}
+    .sec{margin-bottom:14px}
+    .sec-title{font-family:'Oswald',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.05em;font-size:.95rem;color:var(--sky);padding:8px 12px;background:var(--navy-2);border:1px solid var(--line);border-radius:6px 6px 0 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+    .sec-title:hover{background:rgba(95,176,230,.08)}
+    .sec-title .arrow{transition:.3s;font-size:.8rem}
+    .sec-title .arrow.open{transform:rotate(180deg)}
+    .sec-body{border:1px solid var(--line);border-top:none;border-radius:0 0 6px 6px;overflow:hidden}
+    .sec-body.hidden{display:none}
+    .report-text{padding:12px;font-size:12px;line-height:1.7;color:var(--cream);background:var(--navy-2)}
+    .report-text p{margin-bottom:10px}
+    .report-text p:last-child{margin-bottom:0}
+    .rounds-list{list-style:none;padding:10px;background:var(--navy-2)}
+    .rounds-list li{border-bottom:1px solid var(--line);padding:8px 6px;font-size:12px;line-height:1.5}
+    .rounds-list li:last-child{border-bottom:none}
+    .rounds-list .rnd{display:block;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:9px;color:var(--sky);margin-bottom:2px}
+    .draw-img-wrap{padding:10px;background:var(--navy-2);text-align:center}
+    .draw-img-wrap img{max-width:100%;border-radius:6px;border:1px solid var(--line);cursor:pointer;transition:.25s}
+    .draw-img-wrap img:hover{transform:scale(1.02);border-color:var(--sky)}
+    .draw-img-wrap .cap{margin-top:6px;font-size:10px;color:var(--steel);font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.1em}
+    .placeholder-note{padding:10px 12px;font-size:11px;color:var(--steel);background:var(--navy-2);border-top:1px dashed var(--line)}
+    #lightbox{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,.92);z-index:99999;align-items:center;justify-content:center;flex-direction:column;padding:50px 20px 20px;cursor:pointer}
+    #lightbox.active{display:flex}
+    #lb-img{max-width:95%;max-height:80vh;border-radius:10px;border:3px solid var(--gold);box-shadow:0 12px 40px rgba(0,0,0,.8);object-fit:contain;background:#000;display:block}
+    #lb-name{color:var(--gold);font-family:'Oswald',sans-serif;font-size:1rem;font-weight:600;margin-top:12px;text-align:center;text-transform:uppercase;letter-spacing:.05em;width:100%;line-height:1.6}
+    #lb-name .lb-title{display:block;font-size:.75rem;color:var(--steel);letter-spacing:.2em;font-weight:500}
+    #lb-name .lb-player{display:block;font-size:1.15rem;color:var(--gold)}
+    #lb-close{position:fixed;top:12px;right:16px;color:var(--gold);font-size:32px;cursor:pointer;font-weight:bold;z-index:100000;line-height:1;user-select:none;transition:.2s}
+    #lb-close:hover{color:var(--cream);transform:scale(1.2)}
+    @media(max-width:600px){
+      .title-bar{padding:14px 10px 4px;gap:8px}
+      .title-icon{height:30px}
+      .title{font-size:1.2rem}
+      .comp-btn{font-size:.68rem;padding:6px 10px}
+      .win-card{min-width:min(220px,100%)}
+      .sec-title{font-size:.82rem;padding:6px 10px}
+    }
+  </style>
+</head>
+<body>
+
+<div id="lightbox" onclick="closeLB()">
+  <span id="lb-close" onclick="closeLB();event.stopPropagation();">&times;</span>
+  <img id="lb-img" src="" alt="">
+  <div id="lb-name"></div>
+</div>
+
+<div class="title-bar">
+  <img class="title-icon" src="https://static.wixstatic.com/media/1b693f_9b34aa3921a648d4885c75ba3dd350ca~mv2.jpg" alt="Spitfire">
+  <div class="title">Spitfires <span class="accent">Knockouts</span></div>
+  <img class="title-icon" src="https://static.wixstatic.com/media/1b693f_9b34aa3921a648d4885c75ba3dd350ca~mv2.jpg" alt="Spitfire">
+</div>
+<div class="subtitle">All Competitions</div>
+<div class="comp-tabs" id="tabs"></div>
+<div class="content" id="content"></div>
+
+<script>
+/* ============================================================
+   KO DATA — one entry per knockout competition. Add new ones to
+   COMPS (order = tab order) and KO_DATA as they're played/decided.
+
+   Each entry:
+   champion   : {name, photo} for Singles, or {names:[a,b], photo} for Pairs
+   runnerUp   : optional {name} or {names:[a,b]}
+   final      : optional one-line final result, e.g. 'Ian Johnson beat Greg Jackson 6&5'
+   report     : optional array of paragraph strings
+   rounds     : optional array of {label, text} for round-by-round results
+                (e.g. {label:'Quarter-Final', text:'A. Player beat B. Player 3&2'})
+   drawImage  : optional static.wixstatic.com URL of a photo/scan of the draw
+                sheet - shown above the round-by-round text, click to enlarge
+   ============================================================ */
+var COMPS=['s2023-singles','s2022-pairs','s2022-singles','w2021-pairs','w2021-singles'];
+
+var KO_DATA={
+  'w2021-singles':{
+    label:'Winter 2021 Singles',
+    tabLabel:'Winter 2021 Singles',
+    champion:{name:'Martyn Heath',photo:'https://static.wixstatic.com/media/1b693f_38a85e4ee6eb43c0b0799c0e51fbc976~mv2.jpg'},
+    drawImage:'https://static.wixstatic.com/media/1b693f_25abe5ad385f4847946fecc08d9a9ccc~mv2.png'
+  },
+  'w2021-pairs':{
+    label:'Winter 2021 Pairs',
+    tabLabel:'Winter 2021 Pairs',
+    champion:{names:['Alan Read','Cyril Noone'],photo:'https://static.wixstatic.com/media/1b693f_cabf32db23d941efa78e9e48a1f2a0c5~mv2.jpg'},
+    drawImage:'https://static.wixstatic.com/media/1b693f_d2ec18a301d0423b9bd7c5cd6c91e942~mv2.png'
+  },
+  's2022-singles':{
+    label:'Summer 2022 Singles',
+    tabLabel:'Summer 2022 Singles',
+    champion:{name:'Ian Johnson',photo:'https://static.wixstatic.com/media/1b693f_45f047fc084344d79f7ee800efeab80a~mv2.jpg'},
+    final:'Final: Ian Johnson beat Greg Jackson 6&5',
+    report:[
+      'The Final of the Summer Singles Knockout was played on the same day as the Spitfire Cup, between Greg Jackson and Ian Johnson.',
+      'The winner was Ian Johnson, with a 6&5 win. Congratulations to Ian!'
+    ],
+    drawImage:'https://static.wixstatic.com/media/1b693f_40b55e474341464babd03d9a351f2809~mv2.png'
+  },
+  's2022-pairs':{
+    label:'Summer 2022 Pairs',
+    tabLabel:'Summer 2022 Pairs',
+    champion:{names:['Greg Jackson','(missing) Paul Gibbons'],photo:'https://static.wixstatic.com/media/1b693f_06f8a44faf1942b2896561d60f34cf66~mv2.jpg'},
+    drawImage:'https://static.wixstatic.com/media/1b693f_640bbcb5b5ad4164a67ab517dce1bc32~mv2.png'
+  },
+  's2023-singles':{
+    label:'Summer 2023 Singles',
+    tabLabel:'Summer 2023 Singles',
+    champion:{name:'Andy Hough',photo:'https://static.wixstatic.com/media/1b693f_0594ac0ef32349569c7f8089a73ec339~mv2.jpg'},
+    drawImage:'https://static.wixstatic.com/media/1b693f_cb8f031580614326b9c12940b1e0c473~mv2.jpg'
+  }
+};
+
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function jsStr(s){return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"').replace(/\n/g,' ').replace(/\r/g,' ');}
+
+function photoHtml(src,name){
+  return '<img class="win-photo" src="'+esc(src)+'" alt="'+esc(name)+'" onclick="openLB(\''+jsStr(src)+'\',\''+jsStr(name)+'\')">';
+}
+function section(id,title,body,open){
+  return'<div class="sec"><div class="sec-title" onclick="toggle(\''+id+'\')">'+title+'<span class="arrow '+(open?'open':'')+'" id="arr-'+id+'">\u25bc</span></div><div class="sec-body '+(open?'':'hidden')+'" id="'+id+'">'+body+'</div></div>';
+}
+function toggle(id){var el=document.getElementById(id),arr=document.getElementById('arr-'+id);if(!el||!arr)return;el.classList.toggle('hidden');arr.classList.toggle('open');}
+function openLB(src,name){
+  document.getElementById('lb-img').src=src;
+  document.getElementById('lb-img').alt=name||'';
+  var parts=(name||'').split(' - ');
+  var label=document.getElementById('lb-name');
+  if(parts.length>=2){label.innerHTML='<span class="lb-title">'+esc(parts[0])+'</span><span class="lb-player">'+esc(parts.slice(1).join(' - '))+'</span>';}
+  else{label.innerHTML='<span class="lb-player">'+esc(name||'')+'</span>';}
+  document.getElementById('lightbox').classList.add('active');
+}
+function closeLB(){document.getElementById('lightbox').classList.remove('active');document.getElementById('lb-img').src='';}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLB();});
+
+function champName(champion){
+  if(!champion)return'';
+  return champion.names?champion.names.join(' & '):champion.name;
+}
+
+function makeReport(d){
+  var s='<div class="report-text">';
+  d.report.forEach(function(p){s+='<p>'+esc(p)+'</p>';});
+  s+='</div>';
+  return s;
+}
+
+function makeRounds(d){
+  var s='';
+  if(d.drawImage){
+    s+='<div class="draw-img-wrap"><img src="'+esc(d.drawImage)+'" alt="'+esc(d.label)+' draw" onclick="openLB(\''+jsStr(d.drawImage)+'\',\''+jsStr(d.label+' - Draw')+'\')">';
+    s+='<div class="cap">Tap to enlarge</div></div>';
+  }
+  if(d.rounds&&d.rounds.length){
+    s+='<ul class="rounds-list">';
+    d.rounds.forEach(function(r){
+      s+='<li><span class="rnd">'+esc(r.label)+'</span>'+esc(r.text)+'</li>';
+    });
+    s+='</ul>';
+  }
+  if(!d.drawImage&&(!d.rounds||!d.rounds.length)){
+    s+='<div class="placeholder-note">Full draw / round results not yet added for this competition.</div>';
+  }
+  return s;
+}
+
+function renderComp(key){
+  var btns=document.querySelectorAll('.comp-btn');
+  for(var i=0;i<btns.length;i++)btns[i].classList.toggle('active',btns[i].dataset.key===key);
+  var d=KO_DATA[key];
+  var s='';
+
+  s+='<div class="venue-banner">\ud83c\udfc6 '+esc(d.label)+'</div>';
+
+  if(d.champion){
+    var name=champName(d.champion);
+    s+='<div class="winners"><div class="win-card">';
+    s+='<div class="win-label">Champion'+(d.champion.names?'s':'')+'</div>';
+    if(d.champion.photo)s+=photoHtml(d.champion.photo,d.label+' Champion'+(d.champion.names?'s':'')+' - '+name);
+    else s+='<div class="win-medal">\ud83c\udfc6</div>';
+    s+='<div class="win-name">'+esc(name)+'</div>';
+    if(d.final)s+='<div class="win-score">'+esc(d.final)+'</div>';
+    s+='</div></div>';
+
+    if(d.report&&d.report.length){
+      s+=section('report-'+key,'\ud83d\udcc4 Report',makeReport(d),false);
+    }
+    s+=section('rounds-'+key,'\ud83c\udfbe Round-by-Round',makeRounds(d),false);
+  }else{
+    s+='<div class="loading">\ud83c\udfc6 '+esc(d.label)+' \u2014 results coming soon</div>';
+  }
+
+  document.getElementById('content').innerHTML=s;
+}
+
+(function init(){
+  var tabs='';
+  COMPS.forEach(function(key){
+    var d=KO_DATA[key];
+    tabs+='<button class="comp-btn" data-key="'+esc(key)+'" onclick="renderComp(\''+esc(key)+'\')">'+esc(d.tabLabel||d.label)+'</button>';
+  });
+  document.getElementById('tabs').innerHTML=tabs;
+
+  var hash=window.location.hash.replace('#','');
+  var params=new URLSearchParams(window.location.search);
+  var compParam=params.get('comp')||'';
+  var startKey=(hash&&KO_DATA[hash])?hash:(compParam&&KO_DATA[compParam])?compParam:COMPS[0];
+  renderComp(startKey);
+  try{window.parent.postMessage({type:'iframeReady'},'*');}catch(e){}
+})();
+
+window.addEventListener('message',function(e){
+  if(e.data&&e.data.type==='setComp'&&e.data.comp&&KO_DATA[e.data.comp])renderComp(e.data.comp);
+});
+
+document.addEventListener('click',function(e){
+  var a=e.target.closest('a[href]');if(!a)return;
+  var url=a.getAttribute('href');if(!url||url==='#')return;
+  if(a.getAttribute('target')==='_blank'){e.preventDefault();window.open(url,'_blank');return;}
+  e.preventDefault();
+  try{window.parent.postMessage({type:'navigate',url:url},'*');}catch(err){}
+});
+</script>
+</body>
+</html>
