@@ -236,7 +236,7 @@ function renderYear(year){
     var rawUrl=EOY_REPORTS[year];
     var pdfBody='<div class="pdf-wrap"><iframe class="pdf-frame" src="'+reportIframeSrc(rawUrl)+'" allowfullscreen></iframe><div style="text-align:center;margin-top:8px"><a href="'+esc(rawUrl)+'" target="_blank" rel="noopener" style="color:var(--sky);font-family:\'Barlow Condensed\',sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:11px;text-decoration:underline">Open Report in New Tab ↗</a></div></div>';
     if(window.matchMedia('(max-width:600px)').matches){
-      s+='<div class="sec"><a class="sec-title" style="border-radius:6px;text-decoration:none" href="'+esc(rawUrl)+'" target="_blank" rel="noopener">🏆 End of Year Report<span class="arrow">↗</span></a></div>';
+      s+='<div class="sec"><a class="sec-title" style="border-radius:6px;text-decoration:none;justify-content:center;gap:10px;text-align:center" href="'+esc(rawUrl)+'" target="_blank" rel="noopener">🏆 End of Year Report<span class="arrow">↗</span></a></div>';
     }else{
       s+=section('eoy-'+year,'🏆 End of Year Report',pdfBody,true);
     }
