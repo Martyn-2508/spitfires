@@ -70,13 +70,11 @@
     #lb-next{right:6px}
     #lb-prev.hidden-nav,#lb-next.hidden-nav{display:none}
     .pdf-wrap{padding:8px;background:var(--navy-2)}
-    .pdf-btn{display:none;margin:14px;padding:16px;text-align:center;background:var(--sky);color:var(--navy-3)!important;font-family:'Oswald',sans-serif;font-weight:600;font-size:1.05rem;text-transform:uppercase;letter-spacing:.06em;border-radius:6px;text-decoration:none}
     .pdf-frame{display:block;width:100%;height:1200px;border:none;border-radius:4px;margin:0 auto}
     @media(max-width:600px){
       .content{padding:0 4px 30px}
       .pdf-wrap{padding:0}
       .pdf-frame{display:none}
-      .pdf-btn{display:block}
     }
     @media(max-width:600px){
       .title-bar{padding:14px 10px 4px;gap:8px}
@@ -236,8 +234,12 @@ function renderYear(year){
 
   if(EOY_REPORTS[year]){
     var rawUrl=EOY_REPORTS[year];
-    var pdfBody='<div class="pdf-wrap"><iframe class="pdf-frame" src="'+reportIframeSrc(rawUrl)+'" allowfullscreen></iframe><a class="pdf-btn" href="'+esc(rawUrl)+'" target="_blank" rel="noopener">Read the full report ↗</a><div style="text-align:center;margin-top:8px"><a href="'+esc(rawUrl)+'" target="_blank" rel="noopener" style="color:var(--sky);font-family:\'Barlow Condensed\',sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:11px;text-decoration:underline">Open Report in New Tab ↗</a></div></div>';
-    s+=section('eoy-'+year,'🏆 End of Year Report',pdfBody,true);
+    var pdfBody='<div class="pdf-wrap"><iframe class="pdf-frame" src="'+reportIframeSrc(rawUrl)+'" allowfullscreen></iframe><div style="text-align:center;margin-top:8px"><a href="'+esc(rawUrl)+'" target="_blank" rel="noopener" style="color:var(--sky);font-family:\'Barlow Condensed\',sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:11px;text-decoration:underline">Open Report in New Tab ↗</a></div></div>';
+    if(window.matchMedia('(max-width:600px)').matches){
+      s+='<div class="sec"><a class="sec-title" style="border-radius:6px;text-decoration:none" href="'+esc(rawUrl)+'" target="_blank" rel="noopener">🏆 End of Year Report<span class="arrow">↗</span></a></div>';
+    }else{
+      s+=section('eoy-'+year,'🏆 End of Year Report',pdfBody,true);
+    }
   }else{
     s+='<div class="loading" style="margin-bottom:14px">📄 '+esc(year)+' End of Year report coming soon</div>';
   }
